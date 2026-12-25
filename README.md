@@ -2,7 +2,7 @@
 
 Kantor AI untuk afiliasi dengan 8 agen. Arsitektur: GitHub (skill agen), Google Sheets + Apps Script (data dan proses), dan Telegram (ruang kontrol).
 
-**Status:** skill 8 agen sudah tersimpan. Google Sheets, Apps Script, dan Telegram belum dibuat, jadi para agen belum berjalan.
+**Status:** skill 8 agen dan Apps Script sudah tersimpan. Ikuti [panduan pasang](apps-script/README.md) untuk membuat 5 tab Google Sheets. Telegram dan otak AI untuk AG-01 sampai AG-04 belum disambungkan.
 
 ## 8 agen
 
@@ -19,15 +19,21 @@ Kantor AI untuk afiliasi dengan 8 agen. Arsitektur: GitHub (skill agen), Google 
 
 ## 5 tab Google Sheets
 
-Kolom di bawah diambil dari skill para agen.
+Tab ini dibuat otomatis oleh [Apps Script](apps-script/Code.gs).
 
 | Tab | Kolom |
 | :--- | :--- |
-| `OFFICE_CONFIG` | Satu baris per agen, memuat `status`, `jam_mulai`, `jam_selesai`, `kuota_harian` |
-| `PRODUCTS` | `prod_id`, `nama_produk`, `platform`, `link_affiliate`, `sub_id`, `komisi_est`, `status_kurasi` |
-| `CONTENT_QUEUE` | `content_id`, `prod_id`, `jenis`, `judul_hook`, `draf_teks`, `jadwal_tayang`, `status` |
+| `OFFICE_CONFIG` | `agent_id`, `nama`, `status`, `jam_mulai`, `jam_selesai`, `kuota_harian` |
+| `PRODUCTS` | `prod_id`, `nama_produk`, `platform`, `link_affiliate`, `sub_id`, `komisi_est`, `status_kurasi`, `catatan_masalah`, `catatan` |
+| `CONTENT_QUEUE` | `content_id`, `prod_id`, `jenis`, `judul_hook`, `draf_teks`, `jadwal_tayang`, `status`, `catatan` |
 | `CASHIER_LEDGER` | `tanggal`, `prod_id`, `sub_id`, `klik`, `order`, `komisi_est`, `komisi_approved`, `status_payout` |
-| `SYSTEM_LOG` | Memuat `agent_id` dan `level` (`INFO`, `WARN`, `ERROR`); kolom lengkap belum ditetapkan |
+| `SYSTEM_LOG` | `waktu`, `agent_id`, `level` (`INFO`, `WARN`, `ERROR`), `pesan`, `jumlah` |
+
+## Alur status konten
+
+`DRAFT` (AG-03) → jadwal diisi AG-05 → `APPROVED` atau `REJECTED` (kamu) → `READY` atau `BROKEN_LINK` (AG-06) → `POSTED` (kamu, setelah memposting).
+
+AG-04 mengembalikan draf yang tidak jelas ke AG-03 dengan status `REVISI`.
 
 ## Aturan keamanan
 
