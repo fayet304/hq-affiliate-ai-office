@@ -1,0 +1,40 @@
+{
+  "id": "afiliasi",
+  "nama": "Afiliasi",
+  "deskripsi": "Mencari produk afiliasi yang layak, lalu mempromosikannya lewat konten edukasi dan review jujur.",
+  "format": "teks",
+  "agen": {
+    "AG-01": {
+      "label": "Mencari produk",
+      "arahan": ""
+    },
+    "AG-02": {
+      "label": "Memeriksa produk",
+      "arahan": ""
+    },
+    "AG-03": {
+      "label": "Menulis draf",
+      "arahan": ""
+    },
+    "AG-04": {
+      "label": "Mengasah judul",
+      "arahan": ""
+    },
+    "AG-05": {
+      "label": "Mengatur jadwal",
+      "arahan": ""
+    },
+    "AG-06": {
+      "label": "Mengecek link",
+      "arahan": ""
+    },
+    "AG-07": {
+      "label": "Merekap komisi",
+      "arahan": ""
+    },
+    "AG-08": {
+      "label": "Membaca log",
+      "arahan": ""
+    }
+  }
+}
