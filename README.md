@@ -17,6 +17,20 @@ Kantor AI untuk afiliasi dengan 8 agen. Arsitektur: GitHub (skill agen), Google 
 | AG-07 | Cashier | Merekap klik, order, komisi, dan payout | [SKILL.md](agents/AG-07-cashier/SKILL.md) |
 | AG-08 | Auditor | Memantau log dan mengirim laporan harian | [SKILL.md](agents/AG-08-auditor/SKILL.md) |
 
+## Kantor 3D
+
+`kantor/index.html` adalah simulasi kantor 3D dengan data contoh. Halaman yang sama bisa dibuka di [claude.ai](https://claude.ai/artifact/LRkAhTGUS6xjm1UfEtjjWG) (privat). Untuk membukanya dari repo ini, unduh folder `kantor/` lalu buka `index.html` di browser.
+
+## Fokus perusahaan
+
+Skill yang dipakai agen terdiri dari dua bagian: `agents/AG-XX-<nama>/SKILL.md` sebagai dasar, ditambah `arahan` agen itu di fokus yang sedang aktif.
+
+- `fokus/aktif.json`: fokus yang sedang dipakai, sekarang `afiliasi`.
+- `fokus/afiliasi.json`: fokus awal, tanpa arahan tambahan.
+- `fokus/konten-video.json`: usulan arahan untuk konten video, belum dipakai.
+
+Menu **Pengaturan skill** di halaman kantor mengubah pengaturan yang tersimpan di halaman itu, bukan file di repo ini. Setelah file di `agents/` atau `fokus/` berubah, jalankan `node kantor/build.mjs` untuk memperbarui `kantor/data.js`.
+
 ## 5 tab Google Sheets
 
 Kolom di bawah diambil dari skill para agen.

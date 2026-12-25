@@ -1,0 +1,40 @@
+{
+  "id": "konten-video",
+  "nama": "Konten video",
+  "deskripsi": "Membuat video pendek yang membantu audiens, dengan produk afiliasi yang relevan di dalamnya.",
+  "format": "video",
+  "agen": {
+    "AG-01": {
+      "label": "Mencari ide video",
+      "arahan": "Cari masalah audiens yang enak ditunjukkan lewat video pendek, misalnya sebelum dan sesudah, cara pakai, atau perbandingan. Utamakan produk yang manfaatnya terlihat di kamera."
+    },
+    "AG-02": {
+      "label": "Memeriksa ide video",
+      "arahan": "Selain komisi dan aturan merchant, periksa apakah produknya bisa didapat untuk direkam dan apakah platform videonya mengizinkan konten afiliasi. Tolak ide yang butuh klaim berlebihan."
+    },
+    "AG-03": {
+      "label": "Menulis naskah",
+      "arahan": "Tulis draf_teks sebagai naskah video 30 sampai 60 detik: pembuka, masalah, isi, lalu ajakan yang jujur. Pisahkan ucapan, teks di layar, dan adegan. Sebutkan bahwa ada link afiliasi."
+    },
+    "AG-04": {
+      "label": "Merancang thumbnail",
+      "arahan": "Buat 2 sampai 3 kalimat pembuka untuk 3 detik pertama. Susun daftar adegan, teks di layar, dan arahan thumbnail dengan rasio 9:16."
+    },
+    "AG-05": {
+      "label": "Mengatur jadwal video",
+      "arahan": "Atur jadwal unggah video sesuai kuota harian dan aturan platform. Beri waktu untuk rekam dan edit sebelum jadwal_tayang. Tetap minta persetujuan sebelum tayang."
+    },
+    "AG-06": {
+      "label": "Mengecek link video",
+      "arahan": "Periksa link di deskripsi, komentar yang disematkan, dan profil. Pastikan sub_id videonya benar sebelum video tayang."
+    },
+    "AG-07": {
+      "label": "Merekap hasil video",
+      "arahan": "Rekap klik, order, dan komisi per video lewat sub_id. Bila angka tontonan tersedia, laporkan juga di ringkasan."
+    },
+    "AG-08": {
+      "label": "Meninjau hasil video",
+      "arahan": "Laporkan video yang ditahan, link rusak, dan video dengan banyak tontonan tetapi sedikit klik. Kirim ringkasan harian seperti biasa."
+    }
+  }
+}
