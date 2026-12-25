@@ -40,6 +40,7 @@ dialog label{display:block;font-weight:600;font-size:15px;margin:14px 0}dialog i
 .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 16px}summary{cursor:pointer;font-weight:600;padding:12px 0}
 dialog #save{background:var(--ink);color:var(--bg)}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:12px}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#snd{position:absolute;left:12px;top:12px;font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:0;border-radius:8px;background:#ffd84a;color:#0b0d0c;cursor:pointer}#snd[aria-pressed=true]{background:rgba(11,13,12,.86);color:#fff}#sm:empty{display:none}.talk{margin-top:12px}.talk ul{margin:0;height:9.5em;overflow-y:auto}.talk li{padding:4px 0;border:0;font-size:15px}
 #tag.asli{background:#0b6b3a}.steps li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px}.steps b.ok{color:light-dark(#0b6b3a,#7be0a8)}
 .now{font-weight:600;display:flex;gap:10px;align-items:center}.now::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c,#ff5a36);flex:none}
 :focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
@@ -71,8 +72,9 @@ ul{list-style:none;margin:16px 0 0;padding:0}li{padding:10px 0;border-top:1px so
 <header class="band top"><h1>HQ - Affiliate AI Office</h1>
 <p>Tonton 8 agen bekerja, berjalan, dan rapat di ruang kantormu. Klik agen untuk mengikutinya, atau geser gambar untuk memutar kamera.</p>
 <div class="nav"><button id="open">Pengaturan skill</button><button id="hub">Hubungkan data asli</button><strong id="fok"></strong></div></header>
-<div class="stage" id="stage"><p id="wait">Menyiapkan ruang kantor 3D</p><div id="labs" aria-hidden="true"></div><span class="tag" id="tag">Simulasi, data contoh</span><p id="cap"></p></div>
+<div class="stage" id="stage"><p id="wait">Menyiapkan ruang kantor 3D</p><div id="labs" aria-hidden="true"></div><span class="tag" id="tag">Simulasi, data contoh</span><button id="snd" aria-pressed="false">Nyalakan suara</button><p id="cap"></p></div>
 <section class="band bar"><div class="nav"><button id="call">Panggil rapat</button><button id="play">Jeda</button><button id="fast" aria-pressed="false">Percepat 3x</button><button id="c-auto">Kamera otomatis</button><button id="c-all">Seluruh ruangan</button><button id="c-meet">Ruang rapat</button><button id="full">Layar penuh</button></div>
+<p id="sm" role="status"></p><details class="talk" open><summary>Percakapan terakhir</summary><ul id="talk"></ul></details>
 <div class="team" id="team"></div>
 <div class="key"><span><i style="background:#ff5a36"></i>Bekerja</span><span><i style="background:#2f7de1"></i>Berjalan</span><span><i style="background:#9b4de0"></i>Rapat</span><span><i style="background:#8a9690"></i>Menunggu</span><strong id="mode">Ini simulasi, bukan pekerjaan agen yang asli.</strong></div></section>
 <main class="band work">
@@ -148,13 +150,27 @@ function* nap(s){while((s-=yield)>0);}
 function* walk(a,g,now){a.now=now;a.st='jalan';a.path=route(at(a.g),at(g));a.g=g;a.sit=false;
  while(a.path.length){let d=(yield)*3;while(d>0&&a.path.length){const [x,z]=a.path[0],X=x-a.x,Z=z-a.z,L=Math.hypot(X,Z);if(L<=d){a.x=x;a.z=z;a.path.shift();d-=L}else{a.x+=X/L*d;a.z+=Z/L*d;a.f=Math.atan2(X,Z);a.step+=d;d=0}}}
  const n=at(g);a.f=n.f;a.sit=!!n.sit;a.st='diam'}
-const say=(a,s,t=2.2)=>{a.say=s;a.sayT=t};
+/* ---------- suara: dibacakan oleh browser, bergantian satu per satu ---------- */
+const TTS=window.speechSynthesis,obrolan=[],antre=[];
+let suara=false,bicara=null,vox=[];
+const LOGAT=[[1.15,1.05],[.85,1],[1.3,1.08],[1.45,1.05],[1,1.12],[.65,.95],[1.1,.98],[.75,1],[.95,.98]]; // nada dan kecepatan tiap tokoh
+const lisan=s=>s.replace(/Rp\s?([\d.]+)/g,'$1 rupiah').replace(/\bAG-0(\d)/g,'agen $1').replace(/_/g,' ');
+function lanjut(){if(bicara||!suara||!antre.length)return;const o=antre.shift(),i=ALL.indexOf(o.a),u=new SpeechSynthesisUtterance(lisan(o.s));
+ u.lang=vox[0]?.lang||'id-ID';if(vox.length)u.voice=vox[i%vox.length];[u.pitch,u.rate]=LOGAT[i];
+ // Sebagian browser tidak selalu mengirim tanda selesai, jadi ada batas waktu.
+ const beres=()=>{if(bicara!==o)return;clearTimeout(o.jaga);bicara=null;lanjut()};o.u=u;u.onend=u.onerror=beres;o.jaga=setTimeout(()=>{if(bicara===o)TTS.cancel();beres()},4000+o.s.length*130);
+ bicara=o;o.a.say=o.s;o.a.sayT=Math.max(o.a.sayT,1.2);TTS.speak(u)}
+function diam(){antre.length=0;if(bicara){clearTimeout(bicara.jaga);bicara=null}TTS?.cancel()}
+const masihBicara=a=>bicara?.a===a||antre.some(o=>o.a===a);
+function say(a,s,t=2.2){a.say=s;a.sayT=t;obrolan.push([a.n,s]);if(obrolan.length>30)obrolan.shift();if(suara&&(meet.go||antre.length<2)){antre.push({a,s});lanjut()}}
 const toss=(a,x,y,z,bad)=>fly.push({a:[a.x,1.5,a.z],b:[x,y,z],t:0,bad});
 function done(i,it){it.d=i;
  if(i===0)log.push([0,'Kandidat baru: '+it.p[0]]);
  if(i===1){it.bad=!it.p[1];it.bad?count.no++:count.ok++;log.push([1,(it.bad?'Ditolak: ':'Lolos: ')+it.p[0]]);cap='Vetter '+(it.bad?'menolak ':'meloloskan ')+it.p[0]}
  if(i===5)log.push([5,'Link aktif, sub ID sesuai: '+it.sub]);
  if(log.length>8)log.shift()}
+const HASIL=['produk baru sudah saya temukan.','produk selesai saya periksa.','draf baru sudah saya tulis.','judul sudah saya pertajam.','konten sudah saya jadwalkan.','link sudah saya cek.','baris komisi sudah saya catat.'];
+const SERAH=[p=>'Vetter, tolong periksa '+p[0]+'.',p=>'Copywriter, '+p[0]+' lolos. Silakan ditulis.',p=>'Ini draf tentang '+p[4].toLowerCase()+'. Tolong pertajam judulnya.',p=>'Judul barunya: '+p[5],p=>'Sudah disetujui. Tolong cek linknya.',p=>'Link '+p[0]+' aman. Silakan dicatat.',p=>'Auditor, rekap '+p[0]+' sudah selesai.'];
 function* attend(a,i){const h=a.hold;a.hold=null;yield* walk(a,['meet',i],'Menuju ruang rapat');a.now='Rapat';a.st='rapat';while(meet.on)yield;yield* walk(a,['seat',i],'Kembali ke meja');a.hold=h}
 function* life(a,i){
  let idle=0;
@@ -163,9 +179,8 @@ function* life(a,i){
   if(live){
    // Data asli: agen hanya bergerak bila ada catatan baru di SYSTEM_LOG atau sedang menunggu Claude.
    const e=a.ev.shift();
-   if(e){cap=id(i)+' '+a.n+': '+e.pesan.split('\n')[0];a.now=e.pesan.split('\n')[0];a.st='kerja';let t=0;
+   if(e){cap=id(i)+' '+a.n+': '+e.pesan.split('\n')[0];say(a,i===7?'Bos, laporan harian sudah siap.':/^\d+ data disimpan/.test(e.pesan)&&Number(e.jumlah)>0?e.jumlah+' '+HASIL[i]:cut(e.pesan.split('\n')[0]),3);a.now=e.pesan.split('\n')[0];a.st='kerja';let t=0;
     while(t<5&&!meet.on){t+=yield;a.prog=Math.min(1,t/5)}a.prog=0;
-    if(e.level!=='INFO')say(a,e.level==='ERROR'?'Ada masalah':'Perlu dicek');
     if(i===7||Number(e.jumlah)>0&&i<6){a.hold={};const b=i===4||i===5||i===7;
      yield* walk(a,b?['boss',i===7?1:0]:['desk',i+1],b?'Mengantar hasil ke mejamu':'Mengantar hasil ke '+A[i+1].n);
      b?toss(a,BX-.6,1.35,BZ):toss(a,dx(i+1)-.8,1.3,dz(i+1));a.hold=null;yield* nap(.8);yield* walk(a,['seat',i],'Kembali ke meja')}
@@ -182,16 +197,16 @@ function* life(a,i){
   const s=a.s*1.9*(.8+Math.random()*.4);let t=0;
   while(t<s){if(meet.on){a.prog=0;yield* attend(a,i)}a.now=a.w;a.st='kerja';t+=yield;a.prog=Math.min(1,t/s)}
   a.prog=0;done(i,it);
-  if(it.bad){say(a,'Ditolak');toss(a,dx(i)+1.6,.5,dz(i)+.5,true);active--;yield* nap(1);continue}
+  if(it.bad){say(a,'Saya tolak '+it.p[0]+', komisinya tidak masuk akal.');toss(a,dx(i)+1.6,.5,dz(i)+.5,true);active--;yield* nap(1);continue}
   a.hold=it;
-  if(i===7){cap='Auditor mengantar laporan ke mejamu';yield* walk(a,['boss',1],'Mengantar laporan ke mejamu');toss(a,BX-.6,1.35,BZ);a.hold=null;count.rep++;active--;say(B,'Terima kasih');yield* nap(1.6)}
+  if(i===7){cap='Auditor mengantar laporan ke mejamu';yield* walk(a,['boss',1],'Mengantar laporan ke mejamu');say(a,'Laporan '+it.p[0]+': '+it.p[2]+' klik dan '+it.p[3]+' order.',2.6);while(masihBicara(a))yield;toss(a,BX-.6,1.35,BZ);a.hold=null;count.rep++;active--;say(B,'Terima kasih');yield* nap(1.6)}
   else{
-   if(i===4){cap='Scheduler meminta persetujuanmu';yield* walk(a,['boss',0],'Meminta persetujuanmu');say(a,'Boleh tayang?',1.4);yield* nap(1.4);say(B,'Setuju');cap='Kamu menyetujui konten '+it.p[0];it.ok=true;yield* nap(1.4)}
-   const n=A[i+1];if(i!==4)cap=a.n+' mengantar hasil ke '+n.n;yield* walk(a,['desk',i+1],'Mengantar hasil ke '+n.n);toss(a,dx(i+1)-.8,1.3,dz(i+1));a.hold=null;n.box.push(it);yield* nap(.5)}
+   if(i===4){cap='Scheduler meminta persetujuanmu';yield* walk(a,['boss',0],'Meminta persetujuanmu');say(a,'Bos, boleh tayang? Judulnya: '+it.p[5],2.4);yield* nap(1.4);while(masihBicara(a))yield;say(B,'Setuju, tayangkan.');cap='Kamu menyetujui konten '+it.p[0];it.ok=true;yield* nap(1.4)}
+   const n=A[i+1];if(i!==4)cap=a.n+' mengantar hasil ke '+n.n;yield* walk(a,['desk',i+1],'Mengantar hasil ke '+n.n);say(a,SERAH[i](it.p),2.6);toss(a,dx(i+1)-.8,1.3,dz(i+1));a.hold=null;n.box.push(it);yield* nap(.5)}
   yield* walk(a,['seat',i],'Kembali ke meja')}
 }
-function lines(){if(live){const j=live.jumlah,q=live.tab.CONTENT_QUEUE,n=t=>q.filter(c=>c.status===t).length,e=live.tab.SYSTEM_LOG.filter(l=>l.level==='ERROR').length;return[
- [8,'Fokus kita '+focus.nama+'. Bagaimana hari ini?'],[0,'Produk tercatat: '+live.tab.PRODUCTS.length],[1,j.lolos+' produk lolos, '+j.ditolak+' ditolak'],[2,n('DRAFT')+' draf di antrean'],[4,q.filter(c=>c.status==='DRAFT'&&/^\d/.test(c.jadwal_tayang)).length+' konten menunggu persetujuanmu'],[5,n('READY')+' konten siap diposting, '+n('BROKEN_LINK')+' link rusak'],[6,live.tab.CASHIER_LEDGER.length+' baris di buku kas'],[7,e?e+' ERROR di log terbaru':'Tidak ada ERROR di log terbaru'],[8,'Terima kasih. Kembali bekerja!']]}
+function lines(){if(live){const j=live.jumlah,q=live.tab.CONTENT_QUEUE,n=t=>q.filter(c=>c.status===t).length,e=live.tab.SYSTEM_LOG.filter(l=>l.level==='ERROR').length,p=live.tab.PRODUCTS.at(-1),d=q.at(-1),kom=live.tab.CASHIER_LEDGER.reduce((x,k)=>x+(Number(k.komisi_est)||0),0);return[
+ [8,'Fokus kita '+focus.nama+'. Bagaimana hari ini?'],[0,p?'Produk terbaru: '+p.nama_produk+(p.catatan_masalah?'. Masalah audiensnya: '+cut(p.catatan_masalah):''):'Belum ada produk baru'],[1,j.lolos+' produk lolos, '+j.ditolak+' ditolak'],[2,d?n('DRAFT')+' draf di antrean. Yang terbaru: '+cut(d.judul_hook):'Belum ada draf'],[4,q.filter(c=>c.status==='DRAFT'&&/^\d/.test(c.jadwal_tayang)).length+' konten menunggu persetujuanmu'],[5,n('READY')+' konten siap diposting, '+n('BROKEN_LINK')+' link rusak'],[6,kom?'Estimasi komisi di buku kas '+rp(kom):'Belum ada komisi tercatat'],[7,e?e+' ERROR di log terbaru':'Tidak ada ERROR di log terbaru'],[8,'Terima kasih. Kembali bekerja!']]}
  const L=A[6].last,D=x=>x?x.p[0]:'produk baru';return[
  [8,'Fokus kita '+focus.nama+'. Bagaimana hari ini?'],[0,'Produk terbaru: '+D(A[0].last)],[1,count.ok+' produk lolos, '+count.no+' ditolak'],[2,(focus.format==='video'?'Naskah':'Draf')+' ditulis jujur, tanpa klaim berlebihan'],[3,'Judulnya sudah saya pertajam'],[4,'Jadwal besok pukul 19.30'],[5,'Semua link aktif'],[6,L?'Estimasi komisi '+rp(L.p[1]*L.p[3]):'Belum ada komisi baru'],[7,'Tidak ada error di log'],[8,'Bagus. Kembali bekerja!']]}
 function* bossLife(){for(;;){
@@ -199,14 +214,14 @@ function* bossLife(){for(;;){
  while(A.some(a=>a.g[0]!=='meet'))yield;
  yield* walk(B,['meet',8],'Menuju ruang rapat');B.st='rapat';B.now='Memimpin rapat';
  while(A.some(a=>a.path.length))yield;
- meet.go=true;
- for(const [w,s] of lines()){meet.who=w;meet.line=s;cap='Rapat, '+ALL[w].n+': '+s;say(ALL[w],s,2.9);yield* nap(3.1)}
+ diam();meet.go=true;
+ for(const [w,s] of lines()){meet.who=w;meet.line=s;cap='Rapat, '+ALL[w].n+': '+s;say(ALL[w],s,2.9);yield* nap(3.1);while(masihBicara(ALL[w]))yield}
  meet.who=-1;meet.on=meet.go=false;meet.next=live?1e9:T+150;cap='Rapat selesai, semua kembali bekerja';yield* walk(B,['seat',8],'Kembali ke meja')}}
 function callMeet(){if(!meet.on){meet.on=true;cap='Rapat dipanggil, semua menuju ruang rapat';hud()}}
 function reset(){log.length=fly.length=0;seq=active=0;Object.assign(count,{ok:0,no:0,rep:0});cups.fill(0);Object.assign(meet,{on:false,go:false,next:1e9,who:-1});
 ALL.forEach((a,i)=>{Object.assign(a,{cup:false,ev:[],box:[],g:['seat',i],path:[],step:0,f:0,rf:0,sit:true,prog:0,now:'',st:'diam',hold:null,last:null,say:'',sayT:0});[a.x,a.z]=end(at(a.g));a.gen=a.boss?bossLife():life(a,i)})}
 reset();
-function tick(dt){T+=dt;if(T>meet.next)callMeet();for(const a of ALL){a.gen.next(dt);if(a.sayT>0)a.sayT-=dt}for(let i=fly.length;i--;)if((fly[i].t+=dt*1.8)>1)fly.splice(i,1)}
+function tick(dt){T+=dt;if(T>meet.next)callMeet();for(const a of ALL){a.gen.next(dt);if(a.sayT>0&&bicara?.a!==a)a.sayT-=dt}for(let i=fly.length;i--;)if((fly[i].t+=dt*1.8)>1)fly.splice(i,1)}
 
 /* ---------- dunia 3D ---------- */
 const stage=$('stage'),labs=$('labs');
@@ -376,15 +391,26 @@ function panel(){const a=A[sel],t=a.last||{d:-1,p:P[0]};
  const m=sel===4&&t.d>=4?'Konten menunggu persetujuan\n'+t.p[5]+'\nTayang 26 Des 2026, 19.30':sel===7&&t.d>=7?'Laporan harian kantor\n8 agen aktif, tidak ada error\n'+t.p[0]+'\n'+t.p[2]+' klik, '+t.p[3]+' order, estimasi '+rp(t.p[1]*t.p[3]):'';
  put('out',m?`<div class="tg"><strong>Pesan Telegram untukmu</strong>${esc(m)}</div>`:'');
  put('sheet',V[sh](t));put('note',N[sh]||'Bagian berwarna diisi atau diubah oleh '+esc(a.n)+'.')}
-function hud(){put('cap',esc(cap));$('call').disabled=meet.on;put('call',meet.on?'Sedang rapat':'Panggil rapat');$('now').style.setProperty('--c',COL[A[sel].st]);A.forEach((a,i)=>{put('n'+i,esc(a.now));const s=$('d'+i).firstElementChild.style;s.background=COL[a.st]})}
+function hud(){put('cap',esc(cap));put('talk',[...obrolan].reverse().map(([n,t])=>`<li><b>${esc(n)}:</b> ${esc(t)}</li>`).join('')||'<li>Belum ada percakapan.</li>');$('call').disabled=meet.on;put('call',meet.on?'Sedang rapat':'Panggil rapat');$('now').style.setProperty('--c',COL[A[sel].st]);A.forEach((a,i)=>{put('n'+i,esc(a.now));const s=$('d'+i).firstElementChild.style;s.background=COL[a.st]})}
 function pick(i,follow=true){sel=i;sh=A[i].t;A.forEach((_,q)=>$('d'+q).setAttribute('aria-pressed',q===i));tabs();panel();if(follow)setMode('who')}
 const tabs=()=>TB.forEach(t=>$('t-'+t).setAttribute('aria-pressed',t===sh));
 $('team').innerHTML=A.map((a,i)=>`<button id="d${i}"><i></i><b>${esc(a.n)}</b><span id="n${i}"></span></button>`).join('');
 $('tabs').innerHTML=TB.map(t=>`<button id="t-${t}">${t}</button>`).join('');
 $('team').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1))};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){sh=b.id.slice(2);tabs();panel()}};
-const play=v=>{run=v;$('play').textContent=v?'Jeda':'Putar'};
+const play=v=>{run=v;if(!v)diam();$('play').textContent=v?'Jeda':'Putar'};
 $('play').onclick=()=>play(!run);
+async function pilihSuara(){let v=TTS.getVoices();if(!v.length)v=await new Promise(ok=>{const t=setTimeout(()=>ok(TTS.getVoices()),1500);TTS.addEventListener('voiceschanged',()=>{clearTimeout(t);ok(TTS.getVoices())},{once:true})});
+ vox=v.filter(x=>/^(id|in)\b/i.test(x.lang.replace('_','-')));if(!vox.length)vox=v.filter(x=>/^ms\b/i.test(x.lang.replace('_','-')));return !v.length||vox.length>0}
+$('snd').onpointerdown=e=>e.stopPropagation();
+$('snd').onclick=async()=>{const b=$('snd');
+ if(suara){suara=false;diam()}
+ else if(!TTS){$('sm').textContent='Browser ini tidak bisa membacakan suara. Percakapannya tetap bisa dibaca di bawah.';return}
+ else{TTS.cancel();TTS.speak(new SpeechSynthesisUtterance(' ')); // membuka izin suara di iPhone, harus langsung saat diklik
+  b.disabled=true;const ada=await pilihSuara();b.disabled=false;
+  if(!ada){$('sm').textContent='Perangkat ini belum punya suara bahasa Indonesia. Coba buka di Chrome atau Edge, atau tambahkan suara Indonesia di pengaturan perangkat.';return}
+  suara=true;$('sm').textContent='';play(true);say(B,'Suara kantor menyala. Selamat bekerja, semuanya.')}
+ b.textContent=suara?'Matikan suara':'Nyalakan suara';b.setAttribute('aria-pressed',suara)};
 $('fast').onclick=()=>{fast=fast===1?3:1;$('fast').setAttribute('aria-pressed',fast>1)};
 $('call').onclick=()=>{callMeet();play(true);setMode('auto');shot={k:'all',t:4}};
 for(const q of['auto','all','meet'])$('c-'+q).onclick=()=>setMode(q);

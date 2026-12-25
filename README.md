@@ -23,6 +23,8 @@ Halaman itu menampilkan simulasi sampai kamu menghubungkannya ke Google Sheets m
 
 `kantor/index.html` tampil lewat GitHub Pages. Sebelum terhubung, gerakan dan datanya contoh. Setelah terhubung, gerakan mengikuti `SYSTEM_LOG`, dan kelima tab menampilkan isi Google Sheets.
 
+Tombol **Nyalakan suara** membuat para agen berbicara dalam bahasa Indonesia dengan suara bawaan browser, tanpa biaya. Teksnya juga tampil di **Percakapan terakhir**.
+
 ## Fokus perusahaan
 
 Skill yang dipakai agen terdiri dari dua bagian: `agents/AG-XX-<nama>/SKILL.md` sebagai dasar, ditambah `arahan` agen itu di fokus yang sedang aktif.
