@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <title>HQ - Affiliate AI Office</title>
-<meta name="claude:search" content="Simulasi kantor AI afiliasi dalam ruang 3D: delapan karakter balok mengetik, berjalan mengantar dokumen, dan berkumpul di ruang rapat bersama pemilik. Penonton bisa mengikuti satu agen, memutar kamera, memanggil rapat, menjeda, dan melihat isi lima tab Sheets contoh yang ikut berubah. Menu pengaturan skill mengganti fokus perusahaan, misalnya ke konten video, dan mengubah arahan tiap agen. Tampilannya seperti video animasi balok berwarna cerah.">
+<meta name="claude:search" content="Simulasi kantor AI afiliasi dalam ruang 3D: karyawan balok mengetik, berjalan mengantar dokumen, dan berkumpul di ruang rapat bersama pemilik. Penonton bisa mengikuti satu agen, memutar kamera, memanggil rapat, menjeda, dan melihat isi lima tab Sheets contoh yang ikut berubah. Dasbor karyawan mengatur nama proyek, merekrut dan memberhentikan agen, jam kerja, tujuan tim, dan tempat file. Tampilannya seperti video animasi balok berwarna cerah.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
 <style>
@@ -36,7 +36,7 @@ dialog button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8
 dialog [hidden]{display:none}dialog button:disabled{opacity:.5;cursor:default}dialog [aria-pressed=true]{background:var(--pop)}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}.opts button{text-align:left;padding:10px 14px}.opts span{display:block;font-weight:400;font-size:14px}#addf{border-style:dashed}
 .ags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-dialog label{display:block;font-weight:600;font-size:15px;margin:14px 0}fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:600;font-size:15px;padding:0}dialog .pil{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:8px 14px;border:2px solid var(--line);border-radius:8px;cursor:pointer}dialog .pil:has(:checked){border-color:var(--ink);background:var(--pop)}dialog .pil input{width:18px;height:18px;margin:0;accent-color:var(--ink)}.team [hidden]{display:none}
+dialog label{display:block;font-weight:600;font-size:15px;margin:14px 0}fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:600;font-size:15px;padding:0}dialog .pil{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:8px 14px;border:2px solid var(--line);border-radius:8px;cursor:pointer}dialog .pil:has(:checked){border-color:var(--ink);background:var(--pop)}dialog .pil input{width:18px;height:18px;margin:0;accent-color:var(--ink)}.team [hidden]{display:none}.jam{max-width:360px;grid-template-columns:1fr 1fr!important}.kar{margin-top:12px}.kar li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 0 8px;border:0}.kar .ka{text-align:left}.kar span{display:block;font-weight:400;font-size:14px}.kar .ak{display:flex;gap:8px}#form{margin-top:16px;padding:4px 18px 16px;border:2px solid var(--ink);border-radius:10px}#damp li{font-size:15px}#jk{margin:14px 0}.team #rek{border-style:dashed}#bt a{font-weight:400}
 dialog input,dialog textarea,dialog select{display:block;width:100%;margin-top:6px;font:400 16px/1.5 Inter,system-ui,sans-serif;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
 .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 16px}summary{cursor:pointer;font-weight:600;padding:12px 0}
 dialog #save{background:var(--ink);color:var(--bg)}
@@ -68,11 +68,11 @@ ul{list-style:none;margin:16px 0 0;padding:0}li{padding:10px 0;border-top:1px so
 .ask{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
 .ask b{display:block}
 @media(max-width:820px){.work,.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.dh,.db,.df{padding-inline:16px}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.nav button{padding-inline:12px;font-size:15px}.ask{grid-template-columns:minmax(0,1fr)}th,td{font-size:13px;padding-right:6px}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.kar li:has(.ak :nth-child(2)){grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.dh,.db,.df{padding-inline:16px}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.nav button{padding-inline:12px;font-size:15px}.ask{grid-template-columns:minmax(0,1fr)}th,td{font-size:13px;padding-right:6px}}
 </style></head><body>
 <header class="band top"><h1>HQ - Affiliate AI Office</h1>
-<p>Tonton para agen bekerja, berjalan, dan rapat di ruang kantormu. Klik agen untuk mengikutinya, atau geser gambar untuk memutar kamera.</p>
-<div class="nav"><button id="open">Pengaturan</button><button id="hub">Hubungkan data asli</button><strong id="fok"></strong></div></header>
+<p>Rekrut timmu sendiri, lalu tonton mereka bekerja, berjalan, dan rapat. Klik agen untuk mengikutinya, atau geser gambar untuk memutar kamera.</p>
+<div class="nav"><button id="open">Dasbor karyawan</button><button id="hub">Hubungkan data asli</button><strong id="fok"></strong></div></header>
 <div class="stage" id="stage"><p id="wait">Menyiapkan ruang kantor 3D</p><div id="labs" aria-hidden="true"></div><span class="tag" id="tag">Simulasi, data contoh</span><button id="snd" aria-pressed="false">Nyalakan suara</button><p id="cap"></p></div>
 <section class="band bar"><div class="nav"><button id="call">Panggil rapat</button><button id="play">Jeda</button><button id="fast" aria-pressed="false">Percepat 3x</button><button id="c-auto">Kamera otomatis</button><button id="c-all">Seluruh ruangan</button><button id="c-meet">Ruang rapat</button><button id="full">Layar penuh</button></div>
 <p id="sm" role="status"></p><details class="talk" open><summary>Percakapan terakhir</summary><ul id="talk"></ul></details>
@@ -82,23 +82,28 @@ ul{list-style:none;margin:16px 0 0;padding:0}li{padding:10px 0;border-top:1px so
 <section><h2 id="name"></h2><p class="now" id="now"></p><p id="job"></p><p id="dir"></p><p id="item"></p><div id="out"></div></section>
 <section><div class="tabs" id="tabs"></div><div id="sheet"></div><small id="note"></small></section>
 </main>
-<dialog id="set" aria-labelledby="sh2"><div class="dh"><h2 id="sh2">Pengaturan kantor</h2><button type="button" id="shut">Tutup</button></div>
-<div class="db"><h3>1. Fokus perusahaan atau tim</h3><div class="opts" id="fl"></div>
-<fieldset><legend>Fokus ini berlaku untuk</legend><div class="ags"><label class="pil"><input type="radio" name="cak" id="ck0">Seluruh perusahaan</label><label class="pil"><input type="radio" name="cak" id="ck1">Satu tim</label></div>
-<div id="tim"><small>Pilih anggota tim. Fokus tim mengalahkan fokus perusahaan untuk mereka, dan satu agen hanya bisa ada di satu tim.</small><div class="ags" id="tl"></div></div></fieldset>
-<h3>2. Nama fokus</h3><label>Nama<input id="fn" maxlength="40" autocomplete="off"></label>
-<h3>3. Tujuan</h3><label>Apa yang ingin dicapai<textarea id="fd" rows="3"></textarea></label><button type="button" id="delf">Hapus fokus ini</button>
-<h3>4. Agen</h3><div class="ags" id="al"></div>
-<h4 id="an"></h4><div id="baru"><div class="two"><label>Nama<input id="xn" maxlength="24" autocomplete="off"></label><label>Jabatan<input id="xj" maxlength="60" autocomplete="off" placeholder="Contoh: Analis tren"></label></div>
-<label>Skill<textarea id="xs" rows="8" placeholder="Tugas utama, langkah kerja, dan bentuk hasil yang kamu mau. Contoh: Setiap hari, cari 3 tren meja kerja di Indonesia dan tulis ringkasannya beserta sumbernya."></textarea></label></div>
+<dialog id="set" aria-labelledby="sh2"><div class="dh"><h2 id="sh2">Dasbor karyawan</h2><button type="button" id="shut">Tutup</button></div>
+<div class="db"><h3>1. Nama proyek</h3><div class="opts" id="fl"></div>
+<label>Nama<input id="fn" maxlength="40" autocomplete="off"></label>
+<fieldset><legend>Yang mengerjakan proyek ini</legend><div class="ags"><label class="pil"><input type="radio" name="cak" id="ck0">Semua karyawan</label><label class="pil"><input type="radio" name="cak" id="ck1">Tim pilihan</label></div>
+<div id="tim"><small>Pilih anggotanya. Satu karyawan hanya bisa ada di satu tim. Yang tidak dipilih mengerjakan proyek utama.</small><div class="ags" id="tl"></div></div></fieldset>
+<button type="button" id="delf">Hapus proyek ini</button>
+<h3 id="kh">2. Karyawan</h3><p id="kr"></p><ul class="kar" id="al"></ul>
+<div class="nav"><button type="button" id="adda">Rekrut karyawan</button></div>
+<div id="form"><h4 id="an"></h4><div id="baru"><div class="two"><label>Nama<input id="xn" maxlength="24" autocomplete="off"></label><label>Role atau jabatan<input id="xj" maxlength="60" autocomplete="off" placeholder="Contoh: Analis tren"></label></div>
+<label>Tugas<textarea id="xt" rows="3" placeholder="Contoh: Setiap hari, cari 3 tren meja kerja di Indonesia."></textarea></label>
+<label>Skill<textarea id="xs" rows="6" placeholder="Cara kerja dan bentuk hasilnya. Contoh: Bandingkan dari beberapa sumber, tulis ringkasan pendek, dan sertakan sumbernya."></textarea></label></div>
 <p id="ket"></p>
-<label>Tulisan saat bekerja di kantor<input id="aw" maxlength="28" autocomplete="off"></label>
-<label><span id="aal"></span><textarea id="aa" rows="4" placeholder="Kosong berarti agen hanya memakai skill dasarnya."></textarea></label>
-<details id="dsr"><summary>Skill dasar (SKILL.md), berlaku untuk semua fokus</summary><label>Isi SKILL.md<textarea id="ab" rows="14" spellcheck="false"></textarea></label></details>
-<button type="button" id="rst">Kembalikan agen ini ke awal</button><button type="button" id="dela">Hapus agen ini</button><small>Jangan menaruh token atau API key di sini.</small>
-<h3>5. Peletakan file kerja</h3><p>Konten siap posting, laporan harian, dan hasil agen tambahan disimpan sebagai Google Docs di folder ini.</p>
-<label>Link folder Google Drive<input id="bf" autocomplete="off" placeholder="Kosong: dibuat otomatis dengan nama HQ - File kerja"></label>
-<label>Susunan file<select id="bs"><option value="agen">Satu subfolder untuk tiap agen</option><option value="tanggal">Satu subfolder untuk tiap tanggal</option><option value="satu">Semua di satu folder</option></select></label></div>
+<div id="jk"><label class="pil"><input type="checkbox" id="jx">Jam kerja khusus</label><div class="two jam" id="jy"><label>Mulai<input type="time" id="jx0"></label><label>Selesai<input type="time" id="jx1"></label></div></div>
+<details id="dsr"><summary>Skill dasar (SKILL.md), berlaku untuk semua proyek</summary><label>Isi SKILL.md<textarea id="ab" rows="14" spellcheck="false"></textarea></label></details>
+<details><summary>Arahan proyek dan tulisan di kantor</summary><label><span id="aal"></span><textarea id="aa" rows="4" placeholder="Boleh kosong."></textarea></label>
+<label>Tulisan saat bekerja di kantor<input id="aw" maxlength="28" autocomplete="off"></label></details>
+<button type="button" id="rst">Kembalikan ke skill awal</button><small>Jangan menaruh token atau API key di sini.</small></div>
+<div id="lalu"><h4>Sudah berhenti</h4><p>Skill dan hasil kerjanya tetap tersimpan.</p><ul class="kar" id="bl"></ul><ul id="damp"></ul></div>
+<h3>3. Jam kerja</h3><p>Berlaku untuk semua karyawan, kecuali yang punya jam khusus. Waktu Indonesia Barat.</p>
+<div class="two jam"><label>Mulai<input type="time" id="j0"></label><label>Selesai<input type="time" id="j1"></label></div>
+<h3>4. Tujuan tim dibentuk</h3><label><span id="fdl"></span><textarea id="fd" rows="3"></textarea></label>
+<h3>5. Tempat file</h3><p>Tempel link folder Google Drive. Bila kosong, foldernya dibuat otomatis.</p><div id="bt"></div></div>
 <div class="df"><p id="st" role="status"></p><div class="nav"><button type="button" id="git">Salin pesan untuk memperbarui GitHub</button><button type="button" id="undo">Batalkan perubahan</button><button type="button" id="save">Simpan dan pakai</button></div></div></dialog>
 <dialog id="hd" aria-labelledby="hh"><div class="dh"><h2 id="hh">Hubungkan data asli</h2><button type="button" id="hx">Tutup</button></div>
 <div class="db"><p>Cara termudah: di Google Sheets, klik <b>Kantor AI > 5. Hubungkan halaman GitHub</b>, lalu buka tautannya. Kamu juga bisa mengisinya di sini.</p>
@@ -117,7 +122,7 @@ ul{list-style:none;margin:16px 0 0;padding:0}li{padding:10px 0;border-top:1px so
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
 const rp=n=>'Rp'+String(n).replace(/\B(?=(\d{3})+$)/g,'.');
-const id=i=>'AG-'+String(i<8?i+1:i).padStart(2,'0'); // 8 = kamu, 9 sampai 12 = agen tambahan
+const id=i=>ALL[i].id; // 0 sampai 7 = karyawan bawaan, 8 = kamu, 9 ke atas = karyawan rekrutan
 
 /* ---------- agen dan produk contoh ---------- */
 const A=[
@@ -138,26 +143,38 @@ const P=[
 ['Tas Laptop Tahan Air 14 Inci',12000,95,1,'Memilih tas laptop','Sebelum beli tas laptop, ukur dulu ini','Cek ukuran bagian dalam, bantalan, dan resletingnya, bukan hanya ukuran layar di label.','Adegan 1: laptop tidak muat di tas. Adegan 2: cara mengukur laptop. Adegan 3: laptop masuk dengan pas.']];
 
 /* ---------- denah: x ke kanan, z ke arah kamera ---------- */
-const AI=[0,-2.3,2.9],dx=i=>i>8?[-7.2,-3.4,.4,4][i-9]:-10.8+(i%4)*3.9,dz=i=>i>8?5.6:i<4?-4.5:.8,BX=10.4,BZ=4.7;
+// Kursi 0 sampai 11 ada di ruang awal. Tiap 6 kursi berikutnya menambah satu baris, dan ruangannya ikut memanjang.
+const AI=[0,-2.3,2.9,7.7,12.5,17.3],BX=10.4,BZ=4.7,LX=6.9,MAKS=30; // AI = lorong, LX = jalan ke baris belakang dan pintu
+const kursi=k=>k<8?{x:-10.8+(k%4)*3.9,z:k<4?-4.5:.8,r:k<4?1:2}:k<12?{x:[-7.2,-3.4,.4,4][k-8],z:5.6,r:2,cross:3.2}:{x:[-10.8,-6.9,-3,.9,4.4,9.6][(k-12)%6],z:10.4+4.8*Math.floor((k-12)/6),r:3+Math.floor((k-12)/6)};
+const dx=i=>kursi(ALL[i].kur).x,dz=i=>kursi(ALL[i].kur).z;
+let baris=0;const depan=()=>7.6+baris*4.8; // baris tambahan yang sedang dipakai, dan tepi depan ruangan
 const CH=[[7.4,-5.9,0],[8.6,-5.9,0],[11,-5.9,0],[12.2,-5.9,0],[6.4,-4.5,1.57],[6.4,-3.1,1.57],[13.2,-4.5,-1.57],[13.2,-3.1,-1.57],[9.8,-5.9,0],[8,-1.7,3.14],[9.2,-1.7,3.14],[10.4,-1.7,3.14],[11.6,-1.7,3.14]];
 const node={
- seat:i=>i===8?{in:[[BX+1.8,BZ-1.1],[BX,BZ-1.1]],lane:BX+1.8,r:2,f:0,sit:1}:{in:[[dx(i)+1.6,dz(i)-1.1],[dx(i),dz(i)-1.1]],lane:dx(i)+1.6,r:i<4?1:2,f:0,sit:1},
- desk:i=>({in:[[dx(i)-1.65,dz(i)]],lane:dx(i)-1.65,r:i<4?1:2,f:1.57}),
+ seat:i=>{if(i===8)return{in:[[BX+1.8,BZ-1.1],[BX,BZ-1.1]],lane:BX+1.8,r:2,f:0,sit:1};const k=kursi(ALL[i].kur);return{in:[[k.x+1.6,k.z-1.1],[k.x,k.z-1.1]],lane:k.x+1.6,r:k.r,cross:k.cross,f:0,sit:1}},
+ desk:i=>{const k=kursi(ALL[i].kur);return{in:[[k.x-1.65,k.z]],lane:k.x-1.65,r:k.r,cross:k.cross,f:1.57}},
  boss:s=>({in:[[BX-1.8-s,BZ+s*.5]],lane:BX-1.8-s,r:2,cross:3.2,f:1.57}),
  cool:s=>({in:[[-11.7,s?-2.75:-1.85]],lane:-11.7,r:1,cross:-12.4,f:-1.57}),
- meet:i=>{const [x,z,f]=CH[i],q=f>3?[[5.3,-.75],[x,-.75]]:f===0?[[5.3,-6.95],[x,-6.95]]:f>0?[[5.3,z]]:[[5.3,-1.3],[14.1,-1.3],[14.1,z]];return{in:[[5.3,-2.3],...q,[x,z]],lane:3.4,r:1,cross:3.2,f,sit:1}}};
+ pintu:()=>({in:[[LX,depan()-.5]],lane:LX,r:2+baris,cross:3.2,f:0}),
+ // Kursi rapat cukup untuk 12 karyawan. Selebihnya berdiri di balik kaca.
+ meet:i=>{const c=i===8?8:ALL[i].rp;if(c>12){const q=c-13,x=5.4+(q%10)*.95;return{in:[[x,.8+Math.floor(q/10)*.9]],lane:x,r:2,cross:3.2,f:3.14}}
+  const [x,z,f]=CH[c],q=f>3?[[5.3,-.75],[x,-.75]]:f===0?[[5.3,-6.95],[x,-6.95]]:f>0?[[5.3,z]]:[[5.3,-1.3],[14.1,-1.3],[14.1,z]];return{in:[[5.3,-2.3],...q,[x,z]],lane:3.4,r:1,cross:3.2,f,sit:1}}};
 const at=n=>node[n[0]](n[1]),end=n=>n.in[n.in.length-1];
-function route(f,t){const p=f.in.slice(0,-1).reverse(),c=t.r===f.r?t.lane:t.cross??t.lane;p.push([f.lane,AI[f.r]],[c,AI[f.r]],[c,AI[t.r]],[t.lane,AI[t.r]],...t.in);return p}
+function route(f,t){const p=f.in.slice(0,-1).reverse();let r=f.r;const ke=(x,q)=>{p.push([x,AI[r]],[x,AI[q]]);r=q};p.push([f.lane,AI[r]]);
+ if(r!==t.r&&Math.max(r,t.r)>2){if(r===1)ke(3.2,2);ke(LX,t.r>2?t.r:2)}
+ if(r!==t.r)ke(t.cross??t.lane,t.r);p.push([t.lane,AI[t.r]],...t.in);return p}
 
 /* ---------- simulasi ---------- */
-let T=0,seq=0,sel=0,sh='PRODUCTS',run=true,fast=1,active=0,cap='',focus=null;
-const log=[],fly=[],count={ok:0,no:0,rep:0},cups=[0,0];
+let T=0,seq=0,sel=0,sh='PRODUCTS',run=true,fast=1,cap='',focus=null;
+const log=[],fly=[],jalan=new Set(), // jalan = produk yang sedang diproses di simulasi
+ count={ok:0,no:0,rep:0},cups=[0,0];
 let live=null; // jawaban terakhir dari Apps Script; null berarti simulasi
-const meet={on:false,go:false,next:1e9,who:-1,line:''};
-const B={n:'Kamu',c:'#ff5a36',boss:true};
-// Empat meja cadangan untuk agen yang ditambahkan lewat pengaturan. mati = belum dipakai.
-const X=[['#1fa3a3','M-13 9L-4-2l6 5L13-9'],['#c2703d','M-9-12h18v24h-18zM-4-4h8M-4 3h8'],['#7a9a2e','M0-13v26M-13 0h26'],['#b0508f','M-12 8V-8h24v16zM-12-8L0 2 12-8']].map(([c,i])=>({n:'',c,i,t:'SYSTEM_LOG',w:'Mengerjakan tugas',j:'',mati:true}));
-const ALL=[...A,B,...X],AG=()=>ALL.filter(a=>!a.boss&&!a.mati),no=a=>ALL.indexOf(a);
+const meet={on:false,go:false,next:1e9,who:-1,no:0,line:''};
+const JB=['Pencari produk','Pemeriksa produk','Penulis konten','Judul dan visual','Penjadwal','Pemeriksa link','Pencatat komisi','Laporan harian'];
+A.forEach((a,i)=>Object.assign(a,{id:'AG-0'+(i+1),jab:JB[i],kur:i}));
+const B={id:'KAMU',n:'Kamu',c:'#ff5a36',boss:true};
+const RUPA=[['#1fa3a3','M-13 9L-4-2l6 5L13-9'],['#c2703d','M-9-12h18v24h-18zM-4-4h8M-4 3h8'],['#7a9a2e','M0-13v26M-13 0h26'],['#b0508f','M-12 8V-8h24v16zM-12-8L0 2 12-8'],['#3f7fd0','M-13 11V1M-4 11V-9M5 11V-3M14 11v-22'],['#d08a1f','M-14-9h28M-14 0h28M-14 9h16'],['#5a6fb0','M13 0a13 13 0 1 0-26 0a13 13 0 1 0 26 0M0-8V0l6 4']];
+const ALL=[...A,B]; // karyawan rekrutan ditambahkan di belakang. mati = tidak ada di kantor, pergi = sedang berjalan keluar
+const aktif=a=>!a.mati&&!a.pergi,AG=()=>ALL.filter(a=>!a.boss&&aktif(a)),no=a=>ALL.indexOf(a);
 function* nap(s){while((s-=yield)>0);}
 function* walk(a,g,now){a.now=now;a.st='jalan';a.path=route(at(a.g),at(g));a.g=g;a.sit=false;
  while(a.path.length){let d=(yield)*3;while(d>0&&a.path.length){const [x,z]=a.path[0],X=x-a.x,Z=z-a.z,L=Math.hypot(X,Z);if(L<=d){a.x=x;a.z=z;a.path.shift();d-=L}else{a.x+=X/L*d;a.z+=Z/L*d;a.f=Math.atan2(X,Z);a.step+=d;d=0}}}
@@ -166,9 +183,9 @@ function* walk(a,g,now){a.now=now;a.st='jalan';a.path=route(at(a.g),at(g));a.g=g
 const TTS=window.speechSynthesis,obrolan=[],antre=[];
 let suara=false,bicara=null,vox=[];
 const LOGAT=[[1.15,1.05],[.85,1],[1.3,1.08],[1.45,1.05],[1,1.12],[.65,.95],[1.1,.98],[.75,1],[.95,.98],[1.2,1],[.8,1.05],[1.35,.98],[.9,1.08]]; // nada dan kecepatan tiap tokoh
-const lisan=s=>s.replace(/Rp\s?([\d.]+)/g,'$1 rupiah').replace(/\bAG-0(\d)/g,'agen $1').replace(/_/g,' ');
+const lisan=s=>s.replace(/Rp\s?([\d.]+)/g,'$1 rupiah').replace(/\bAG-0?(\d+)/g,'agen $1').replace(/_/g,' ');
 function lanjut(){if(bicara||!suara||!antre.length)return;const o=antre.shift(),i=ALL.indexOf(o.a),u=new SpeechSynthesisUtterance(lisan(o.s));
- u.lang=vox[0]?.lang||'id-ID';if(vox.length)u.voice=vox[i%vox.length];[u.pitch,u.rate]=LOGAT[i];
+ u.lang=vox[0]?.lang||'id-ID';if(vox.length)u.voice=vox[i%vox.length];[u.pitch,u.rate]=LOGAT[i%LOGAT.length];
  // Sebagian browser tidak selalu mengirim tanda selesai, jadi ada batas waktu.
  const beres=()=>{if(bicara!==o)return;clearTimeout(o.jaga);bicara=null;lanjut()};o.u=u;u.onend=u.onerror=beres;o.jaga=setTimeout(()=>{if(bicara===o)TTS.cancel();beres()},4000+o.s.length*130);
  bicara=o;o.a.say=o.s;o.a.sayT=Math.max(o.a.sayT,1.2);TTS.speak(u)}
@@ -183,21 +200,25 @@ function done(i,it){it.d=i;
  if(log.length>8)log.shift()}
 const HASIL=['produk baru sudah saya temukan.','produk selesai saya periksa.','draf baru sudah saya tulis.','judul sudah saya pertajam.','konten sudah saya jadwalkan.','link sudah saya cek.','baris komisi sudah saya catat.'];
 const SERAH=[p=>'Vetter, tolong periksa '+p[0]+'.',p=>'Copywriter, '+p[0]+' lolos. Silakan ditulis.',p=>'Ini draf tentang '+p[4].toLowerCase()+'. Tolong pertajam judulnya.',p=>'Judul barunya: '+p[5],p=>'Sudah disetujui. Tolong cek linknya.',p=>'Link '+p[0]+' aman. Silakan dicatat.',p=>'Auditor, rekap '+p[0]+' sudah selesai.'];
-function* attend(a,i){const h=a.hold;a.hold=null;yield* walk(a,['meet',i],'Menuju ruang rapat');a.now='Rapat';a.st='rapat';while(meet.on)yield;yield* walk(a,['seat',i],'Kembali ke meja');a.hold=h}
+// Tempat rapat dibagi menurut urutan datang; nomor 8 adalah kursimu.
+function tempatRapat(a){const ada=AG().filter(x=>x!==a&&x.rapat===meet.no).map(x=>x.rp);a.rapat=meet.no;a.rp=0;while(a.rp===8||ada.includes(a.rp))a.rp++}
+function* attend(a,i){const h=a.hold;a.hold=null;if(a.rapat!==meet.no)tempatRapat(a);yield* walk(a,['meet',i],'Menuju ruang rapat');a.now='Rapat';a.st='rapat';while(meet.on)yield;yield* walk(a,['seat',i],'Kembali ke meja');a.hold=h}
+// Penerima hasil berikutnya. Tanpa Hook & Visual, draf langsung ke Scheduler. null = berhenti di mejamu.
+const lanjutKe=i=>{const n=i===2&&!aktif(A[3])?A[4]:A[i+1];return n&&aktif(n)?n:null};
 function* hidup(a,i){
    // Data asli: agen hanya bergerak bila ada catatan baru di SYSTEM_LOG atau sedang menunggu Claude.
    const e=a.ev.shift();
    if(e){cap=id(i)+' '+a.n+': '+e.pesan.split('\n')[0];say(a,i===7?'Bos, laporan harian sudah siap.':/^\d+ data disimpan/.test(e.pesan)&&Number(e.jumlah)>0?i>8?'Bos, '+e.jumlah+' file kerja sudah saya simpan.':e.jumlah+' '+HASIL[i]:cut(e.pesan.split('\n')[0]),3);a.now=e.pesan.split('\n')[0];a.st='kerja';let t=0;
     while(t<5&&!meet.on){t+=yield;a.prog=Math.min(1,t/5)}a.prog=0;
-    if(i===7||Number(e.jumlah)>0&&i!==6){a.hold={};const b=i===4||i===5||i>6;
-     yield* walk(a,b?['boss',i>6?1:0]:['desk',i+1],b?'Mengantar hasil ke mejamu':'Mengantar hasil ke '+A[i+1].n);
-     b?toss(a,BX-.6,1.35,BZ):toss(a,dx(i+1)-.8,1.3,dz(i+1));a.hold=null;yield* nap(.8);yield* walk(a,['seat',i],'Kembali ke meja')}
+    if(i===7||Number(e.jumlah)>0&&i!==6){a.hold={};const n=i<7&&lanjutKe(i),b=i===4||i===5||!n;
+     yield* walk(a,b?['boss',i>6?1:0]:['desk',no(n)],b?'Mengantar hasil ke mejamu':'Mengantar hasil ke '+n.n);
+     b?toss(a,BX-.6,1.35,BZ):toss(a,dx(no(n))-.8,1.3,dz(no(n)));a.hold=null;yield* nap(.8);yield* walk(a,['seat',i],'Kembali ke meja')}
     return}
    if(live.sedang[id(i)]){a.now='Menunggu jawaban Claude sejak '+live.sedang[id(i)].slice(11);a.st='kerja';a.prog=(T*.12+i*.1)%1||.01;yield;return}
    a.prog=0;const c=live.tab.OFFICE_CONFIG.find(c=>c.agent_id===id(i));a.now=c&&c.status!=='ACTIVE'?'Diistirahatkan ('+c.status+')':'Menunggu kerjaan';a.st='diam';yield;
 }
-/* agen tambahan: di simulasi, sesekali menyelesaikan tugas dan mengantar file ke mejamu */
-function* lifeX(a,i){let tunggu=4+(i-9)*7;for(;;){
+/* karyawan rekrutan: di simulasi, sesekali menyelesaikan tugas dan mengantar file ke mejamu */
+function* lifeX(a,i){let tunggu=4+(i-9)%6*7;for(;;){
  if(meet.on){yield* attend(a,i);continue}
  if(live){yield* hidup(a,i);continue}
  a.now='Menunggu kerjaan';a.st='diam';a.prog=0;tunggu-=yield;if(tunggu>0)continue;
@@ -210,31 +231,36 @@ function* life(a,i){
   if(meet.on){yield* attend(a,i);continue}
   if(live){yield* hidup(a,i);continue}
   let it=null;
-  if(i===0){if(active<9&&A[1].box.length<2){const p=P[seq%P.length],q=String(seq%P.length+1).padStart(2,'0');seq++;active++;it={p,q,d:-1,ok:false,sub:'ag01_desk_'+q}}}
+  if(i===0){if(jalan.size<9&&A[1].box.length<2){const p=P[seq%P.length],q=String(seq%P.length+1).padStart(2,'0');seq++;it={p,q,d:-1,ok:false,sub:'ag01_desk_'+q};jalan.add(it)}}
   else it=a.box.shift();
   if(!it){a.now='Menunggu kerjaan';a.st='diam';idle+=yield;
    if(idle>6){idle=0;const s=cups.indexOf(0);if(s>=0&&Math.random()<.4){cups[s]=1;yield* walk(a,['cool',s],'Mengambil minum');a.cup=true;yield* nap(3);cups[s]=0;yield* walk(a,['seat',i],'Kembali dengan minuman');a.cup=false}}
    continue}
-  idle=0;a.last=it;
+  idle=0;a.last=a.tgn=it;
   const s=a.s*1.9*(.8+Math.random()*.4);let t=0;
   while(t<s){if(meet.on){a.prog=0;yield* attend(a,i)}a.now=a.w;a.st='kerja';t+=yield;a.prog=Math.min(1,t/s)}
   a.prog=0;done(i,it);
-  if(it.bad){say(a,'Saya tolak '+it.p[0]+', komisinya tidak masuk akal.');toss(a,dx(i)+1.6,.5,dz(i)+.5,true);active--;yield* nap(1);continue}
+  if(it.bad){say(a,'Saya tolak '+it.p[0]+', komisinya tidak masuk akal.');toss(a,kursi(1).x+1.6,.5,kursi(1).z+.5,true);jalan.delete(it);yield* nap(1);continue}
   a.hold=it;
-  if(i===7){cap='Auditor mengantar laporan ke mejamu';yield* walk(a,['boss',1],'Mengantar laporan ke mejamu');say(a,'Laporan '+it.p[0]+': '+it.p[2]+' klik dan '+it.p[3]+' order.',2.6);while(masihBicara(a))yield;toss(a,BX-.6,1.35,BZ);a.hold=null;count.rep++;active--;say(B,'Terima kasih');yield* nap(1.6)}
+  if(i===7){cap='Auditor mengantar laporan ke mejamu';yield* walk(a,['boss',1],'Mengantar laporan ke mejamu');say(a,'Laporan '+it.p[0]+': '+it.p[2]+' klik dan '+it.p[3]+' order.',2.6);while(masihBicara(a))yield;toss(a,BX-.6,1.35,BZ);a.hold=null;count.rep++;jalan.delete(it);say(B,'Terima kasih');yield* nap(1.6)}
   else{
    if(i===4){cap='Scheduler meminta persetujuanmu';yield* walk(a,['boss',0],'Meminta persetujuanmu');say(a,'Bos, boleh tayang? Judulnya: '+it.p[5],2.4);yield* nap(1.4);while(masihBicara(a))yield;say(B,'Setuju, tayangkan.');cap='Kamu menyetujui konten '+it.p[0];it.ok=true;yield* nap(1.4)}
-   const n=A[i+1];if(i!==4)cap=a.n+' mengantar hasil ke '+n.n;yield* walk(a,['desk',i+1],'Mengantar hasil ke '+n.n);say(a,SERAH[i](it.p),2.6);toss(a,dx(i+1)-.8,1.3,dz(i+1));a.hold=null;n.box.push(it);yield* nap(.5)}
+   const n=lanjutKe(i);
+   if(n){const k=no(n);if(i!==4)cap=a.n+' mengantar hasil ke '+n.n;yield* walk(a,['desk',k],'Mengantar hasil ke '+n.n);say(a,i===2&&k===4?'Ini draf tentang '+it.p[4].toLowerCase()+'. Tolong dijadwalkan.':SERAH[i](it.p),2.6);toss(a,dx(k)-.8,1.3,dz(k));a.hold=null;aktif(n)?n.box.push(it):jalan.delete(it)}
+   else{cap=A[i+1].n+' sudah berhenti, hasil '+a.n+' menunggu di mejamu';if(i!==4)yield* walk(a,['boss',0],'Mengantar hasil ke mejamu');say(a,'Bos, '+A[i+1].n+' sudah berhenti. Hasil ini saya titipkan di sini.',2.6);toss(a,BX-.6,1.35,BZ);a.hold=null;jalan.delete(it)}
+   a.tgn=null;yield* nap(.5)}
   yield* walk(a,['seat',i],'Kembali ke meja')}
 }
 function lines(){if(live){const j=live.jumlah,q=live.tab.CONTENT_QUEUE,n=t=>q.filter(c=>c.status===t).length,e=live.tab.SYSTEM_LOG.filter(l=>l.level==='ERROR').length,p=live.tab.PRODUCTS.at(-1),d=q.at(-1),kom=live.tab.CASHIER_LEDGER.reduce((x,k)=>x+(Number(k.komisi_est)||0),0);return[
- [8,'Fokus kita '+focus.nama+'. Bagaimana hari ini?'],[0,p?'Produk terbaru: '+p.nama_produk+(p.catatan_masalah?'. Masalah audiensnya: '+cut(p.catatan_masalah):''):'Belum ada produk baru'],[1,j.lolos+' produk lolos, '+j.ditolak+' ditolak'],[2,d?n('DRAFT')+' draf di antrean. Yang terbaru: '+cut(d.judul_hook):'Belum ada draf'],[4,q.filter(c=>c.status==='DRAFT'&&/^\d/.test(c.jadwal_tayang)).length+' konten menunggu persetujuanmu'],[5,n('READY')+' konten siap diposting, '+n('BROKEN_LINK')+' link rusak'],[6,kom?'Estimasi komisi di buku kas '+rp(kom):'Belum ada komisi tercatat'],[7,e?e+' ERROR di log terbaru':'Tidak ada ERROR di log terbaru'],[8,'Terima kasih. Kembali bekerja!']]}
+ [8,'Proyek kita '+focus.nama+'. Bagaimana hari ini?'],[0,p?'Produk terbaru: '+p.nama_produk+(p.catatan_masalah?'. Masalah audiensnya: '+cut(p.catatan_masalah):''):'Belum ada produk baru'],[1,j.lolos+' produk lolos, '+j.ditolak+' ditolak'],[2,d?n('DRAFT')+' draf di antrean. Yang terbaru: '+cut(d.judul_hook):'Belum ada draf'],[4,q.filter(c=>c.status==='DRAFT'&&/^\d/.test(c.jadwal_tayang)).length+' konten menunggu persetujuanmu'],[5,n('READY')+' konten siap diposting, '+n('BROKEN_LINK')+' link rusak'],[6,kom?'Estimasi komisi di buku kas '+rp(kom):'Belum ada komisi tercatat'],[7,e?e+' ERROR di log terbaru':'Tidak ada ERROR di log terbaru'],[8,'Terima kasih. Kembali bekerja!']]}
  const L=A[6].last,D=x=>x?x.p[0]:'produk baru';return[
- [8,'Fokus kita '+focus.nama+'. Bagaimana hari ini?'],[0,'Produk terbaru: '+D(A[0].last)],[1,count.ok+' produk lolos, '+count.no+' ditolak'],[2,(focus.format==='video'?'Naskah':'Draf')+' ditulis jujur, tanpa klaim berlebihan'],[3,'Judulnya sudah saya pertajam'],[4,'Jadwal besok pukul 19.30'],[5,'Semua link aktif'],[6,L?'Estimasi komisi '+rp(L.p[1]*L.p[3]):'Belum ada komisi baru'],[7,'Tidak ada error di log'],[8,'Bagus. Kembali bekerja!']]}
-// Agen tambahan ikut melapor sebelum rapat ditutup.
-// Catatan terakhir agen. Untuk agen tambahan, pesan "Berhenti" sesudah tugas hariannya selesai dilewati.
+ [8,'Proyek kita '+focus.nama+'. Bagaimana hari ini?'],[0,'Produk terbaru: '+D(A[0].last)],[1,count.ok+' produk lolos, '+count.no+' ditolak'],[2,(focus.format==='video'?'Naskah':'Draf')+' ditulis jujur, tanpa klaim berlebihan'],[3,'Judulnya sudah saya pertajam'],[4,'Jadwal besok pukul 19.30'],[5,'Semua link aktif'],[6,L?'Estimasi komisi '+rp(L.p[1]*L.p[3]):'Belum ada komisi baru'],[7,'Tidak ada error di log'],[8,'Bagus. Kembali bekerja!']]}
+// Catatan terakhir. Untuk karyawan rekrutan, pesan "Berhenti" sesudah tugas hariannya selesai dilewati.
 const catatan=i=>live.tab.SYSTEM_LOG.filter(x=>x.agent_id===id(i)&&!(i>8&&/^Berhenti:/.test(x.pesan))).pop();
-function acara(){const L=lines(),akhir=L.pop();for(const a of X)if(!a.mati){const l=live&&catatan(no(a));L.push([no(a),'Saya '+a.n+', '+a.jab+'. '+(l?cut(l.pesan.replace(/https?:\S+/g,'').split('\n')[0]):live?'Belum ada tugas yang selesai.':'Tugas saya berjalan lancar.')])}return[...L,akhir]}
+// Karyawan rekrutan melapor bergantian, paling banyak 5 orang tiap rapat, supaya rapat tim besar tetap singkat.
+let giliran=0;
+function acara(){const L=lines().filter(([w])=>w===8||aktif(ALL[w])),akhir=L.pop(),x=AG().filter(a=>no(a)>8);
+ for(let q=0;q<Math.min(5,x.length);q++){const a=x[giliran++%x.length],l=live&&catatan(no(a));L.push([no(a),'Saya '+a.n+', '+a.jab+'. '+(l?cut(l.pesan.replace(/https?:\S+/g,'').split('\n')[0]):live?'Belum ada tugas yang selesai.':'Tugas saya berjalan lancar.')])}return[...L,akhir]}
 function* bossLife(){for(;;){
  if(!meet.on){B.now='Di meja';yield;continue}
  while(AG().some(a=>a.g[0]!=='meet'))yield;
@@ -243,10 +269,21 @@ function* bossLife(){for(;;){
  diam();meet.go=true;
  for(const [w,s] of acara()){meet.who=w;meet.line=s;cap='Rapat, '+ALL[w].n+': '+s;say(ALL[w],s,2.9);yield* nap(3.1);while(masihBicara(ALL[w]))yield}
  meet.who=-1;meet.on=meet.go=false;meet.next=live?1e9:T+150;cap='Rapat selesai, semua kembali bekerja';yield* walk(B,['seat',8],'Kembali ke meja')}}
-function callMeet(){if(!meet.on){meet.on=true;cap='Rapat dipanggil, semua menuju ruang rapat';hud()}}
-function reset(){log.length=fly.length=0;seq=active=0;Object.assign(count,{ok:0,no:0,rep:0});cups.fill(0);Object.assign(meet,{on:false,go:false,next:1e9,who:-1});
-ALL.forEach(mulai)}
-function mulai(a,i){Object.assign(a,{cup:false,ev:[],box:[],g:['seat',i],path:[],step:0,f:0,rf:0,sit:true,prog:0,now:'',st:'diam',hold:null,last:null,say:'',sayT:0});[a.x,a.z]=end(at(a.g));a.gen=a.boss?bossLife():i>8?lifeX(a,i):life(a,i)}
+function callMeet(){if(!meet.on){meet.on=true;meet.no++;cap='Rapat dipanggil, semua menuju ruang rapat';hud()}}
+function reset(){log.length=fly.length=0;seq=0;jalan.clear();Object.assign(count,{ok:0,no:0,rep:0});cups.fill(0);Object.assign(meet,{on:false,go:false,next:1e9,who:-1});
+ ALL.forEach((a,i)=>{if(a.pergi){a.pergi=false;a.mati=true}if(!a.mati)mulai(a,i)});ruang()}
+const hidupnya=(a,i)=>a.boss?bossLife():i>8?lifeX(a,i):life(a,i);
+function mulai(a,i){Object.assign(a,{cup:false,ev:[],box:[],tgn:null,g:['seat',i],path:[],step:0,f:0,rf:0,sit:true,prog:0,now:'',st:'diam',hold:null,last:null,say:'',sayT:0});[a.x,a.z]=end(at(a.g));a.gen=hidupnya(a,i)}
+/* ---------- rekrut dan berhenti ---------- */
+function ruang(){const b=Math.max(0,...ALL.filter(a=>!a.boss&&!a.mati).map(a=>kursi(a.kur).r-2));if(b!==baris||!ruang.ada){baris=b;ruang.ada=true;world.ruang?.()}world.meja?.()}
+function* masuk(a,i){yield* walk(a,['seat',i],'Hari pertama kerja');say(a,'Halo, saya '+a.n+', '+a.jab.toLowerCase()+'. Siap bekerja.',3);yield* hidupnya(a,i)}
+function* keluar(a){yield* walk(a,['pintu'],'Pamit pulang');a.mati=true;a.pergi=false;ruang()}
+function rekrut(a,jalanMasuk){const i=no(a);if(a.pergi){a.pergi=false;a.path=[];a.gen=masuk(a,i);return}
+ const isi=ALL.filter(x=>x!==a&&!x.boss&&!x.mati).map(x=>x.kur);if(a.kur==null||isi.includes(a.kur)){a.kur=0;while(isi.includes(a.kur))a.kur++}
+ a.mati=false;ruang();mulai(a,i);if(jalanMasuk){a.g=['pintu'];[a.x,a.z]=end(at(a.g));a.sit=false;a.gen=masuk(a,i)}}
+function berhentikan(a,jalanKeluar){for(const it of [...a.box,a.tgn])jalan.delete(it);if(a.g[0]==='cool')cups[a.g[1]]=0;
+ Object.assign(a,{box:[],tgn:null,hold:null,cup:false,prog:0,ev:[]});if(!jalanKeluar){a.mati=true;return ruang()}
+ a.pergi=true;say(a,'Saya pamit. Terima kasih, semuanya.',3);a.gen=keluar(a)}
 reset();
 function tick(dt){T+=dt;if(T>meet.next)callMeet();for(const a of ALL){if(a.mati)continue;a.gen.next(dt);if(a.sayT>0&&bicara?.a!==a)a.sayT-=dt}for(let i=fly.length;i--;)if((fly[i].t+=dt*1.8)>1)fly.splice(i,1)}
 
@@ -268,25 +305,31 @@ function world(){
  const pic=(t,w,h,o={})=>new X3.Mesh(new X3.PlaneGeometry(w,h),new X3.MeshBasicMaterial({map:t,transparent:true,...o}));
  const put=(m,x,y,z,ry=0)=>{m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m};
 
- scene=new X3.Scene();cam=new X3.PerspectiveCamera(34,1,.5,120);
+ scene=new X3.Scene();cam=new X3.PerspectiveCamera(34,1,.5,200);
  R=new X3.WebGLRenderer({antialias:true,preserveDrawingBuffer:false});R.shadowMap.enabled=true;R.shadowMap.type=X3.PCFSoftShadowMap;
  stage.prepend(R.domElement);
  scene.add(new X3.HemisphereLight('#ffffff','#9fc9b0',.7));
  sun=new X3.DirectionalLight('#fff6e6',.5);sun.position.set(14,22,13);sun.target.position.set(1,0,-1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-19,right:19,top:16,bottom:-16,near:4,far:60});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun,sun.target);
 
  /* ruangan */
- const S=[];let isi=S;const a=(...q)=>isi.push(q),W0=-13.2,W1=14.9,Z0=-8.2,Z1=7.6,cx=(W0+W1)/2,cz=(Z0+Z1)/2,ww=W1-W0,dd=Z1-Z0;
- a(bx(ww+.5,.5,dd+.5),'#5f8f78',cx,-.29,cz);
- for(let x=0;x<14;x++)for(let z=0;z<8;z++)a(bx(ww/14,.06,dd/8),(x+z)%2?'#efe3cd':'#e8d9bf',W0+ww/14*(x+.5),-.02,Z0+dd/8*(z+.5));
- a(bx(ww+.5,4.6,.3),'#a9e8c4',cx,2.3,Z0-.12);a(bx(.3,4.6,dd+.2),'#8fdab1',W0-.12,2.3,cz);
- a(bx(ww,.28,.08),'#fff',cx,.14,Z0+.07);a(bx(.08,.28,dd),'#fff',W0+.07,.14,cz);
+ const S=[];let isi=S;const a=(...q)=>isi.push(q),W0=-13.2,W1=14.9,Z0=-8.2,cx=(W0+W1)/2,ww=W1-W0;
+ let lantai=null;world.ruang=()=>{const Z1=depan(),dd=Z1-Z0,cz=(Z0+Z1)/2,nz=Math.round(dd/2);if(lantai){scene.remove(lantai);lantai.geometry.dispose()}isi=[];
+  a(bx(ww+.5,.5,dd+.5),'#5f8f78',cx,-.29,cz);
+  for(let x=0;x<14;x++)for(let z=0;z<nz;z++)a(bx(ww/14,.06,dd/nz),(x+z)%2?'#efe3cd':'#e8d9bf',W0+ww/14*(x+.5),-.02,Z0+dd/nz*(z+.5));
+  a(bx(ww+.5,4.6,.3),'#a9e8c4',cx,2.3,Z0-.12);a(bx(.3,4.6,dd+.2),'#8fdab1',W0-.12,2.3,cz);
+  a(bx(ww,.28,.08),'#fff',cx,.14,Z0+.07);a(bx(.08,.28,dd),'#fff',W0+.07,.14,cz);a(rb(2,.05,1,.02),'#53635b',LX,.04,Z1-.6);
+  lantai=make(isi);scene.add(lantai);isi=S;
+  sun.target.position.set(1,0,-1+baris*2.4);sun.position.set(14,22,13+baris*2.4);const g=baris*2.6;Object.assign(sun.shadow.camera,{left:-19-g,right:19+g,top:16+g,bottom:-16-g});sun.shadow.camera.updateProjectionMatrix()};
  a(bx(9.9,.04,8.1),'#7fb4e6',9.75,.03,-4.05);a(rb(5.6,.05,4.2,.02),'#ffd84a',BX,.04,BZ);a(rb(3,.05,4.4,.02),'#f3a6c8',-11.3,.04,5.1);
  const chair=(x,z,f,c)=>{const s=Math.sin(f),o=Math.cos(f);a(rb(.95,.16,.9,.06),c,x,.72,z,0,f);a(rb(.95,1.15,.16,.06),c,x-s*.5,1.35,z-o*.5,0,f);a(cy(.07,.07,.6,8),INK,x,.36,z);a(cy(.42,.42,.08,12),INK,x,.08,z)};
- const meja=[];for(let i=0;i<13;i++){isi=i>8?meja[i]=[]:S;const b=i===8,x=b?BX:dx(i),z=b?BZ:dz(i),w=b?3:2.5;
-  a(rb(w,.14,1.25,.05),b?'#8a5a34':'#d99a5b',x,1.12,z);a(bx(w-.3,.72,.08),b?'#a87043':'#fff',x,.7,z+.42);for(const q of[-1,1])a(rb(.14,1.06,1.05,.03),b?'#6e4526':'#c4854a',x+q*(w/2-.15),.53,z);
-  if(!b){a(cy(.05,.05,.35,8),INK,x+.68,1.35,z+.12);a(rb(.5,.05,.34,.02),INK,x+.68,1.21,z+.12);a(rb(1.12,.8,.09,.03),INK,x+.68,1.86,z+.12,0,-.25);a(rb(.8,.05,.28,.02),'#e8ecea',x-.1,1.21,z-.2);a(cy(.1,.09,.2,12),ALL[i].c,x-1.02,1.29,z+.3)}
-  else{a(rb(.95,.06,.65,.02),'#4a5568',x+.5,1.22,z);a(cy(.13,.11,.26,12),'#fff',x+1.15,1.32,z+.2);a(rb(1.1,.2,.14,.04),'#ffd84a',x-.4,1.29,z+.45)}
-  chair(x,z-1.1,0,b?'#3b2a20':'#53635b');if(i>8)chair(...CH[i],'#3f6fb5')}isi=S;
+ // Meja digambar di titik nol, lalu digeser ke kursi pemiliknya.
+ const mejaBaru=(a0,b)=>{isi=[];const w=b?3:2.5;
+  a(rb(w,.14,1.25,.05),b?'#8a5a34':'#d99a5b',0,1.12,0);a(bx(w-.3,.72,.08),b?'#a87043':'#fff',0,.7,.42);for(const q of[-1,1])a(rb(.14,1.06,1.05,.03),b?'#6e4526':'#c4854a',q*(w/2-.15),.53,0);
+  if(!b){a(cy(.05,.05,.35,8),INK,.68,1.35,.12);a(rb(.5,.05,.34,.02),INK,.68,1.21,.12);a(rb(1.12,.8,.09,.03),INK,.68,1.86,.12,0,-.25);a(rb(.8,.05,.28,.02),'#e8ecea',-.1,1.21,-.2);a(cy(.1,.09,.2,12),a0.c,-1.02,1.29,.3)}
+  else{a(rb(.95,.06,.65,.02),'#4a5568',.5,1.22,0);a(cy(.13,.11,.26,12),'#fff',1.15,1.32,.2);a(rb(1.1,.2,.14,.04),'#ffd84a',-.4,1.29,.45)}
+  chair(0,-1.1,0,b?'#3b2a20':'#53635b');const g=new X3.Group();g.add(make(isi));isi=S;scene.add(g);return g};
+ isi=[];CH.slice(9).forEach(c=>chair(...c,'#3f6fb5'));const kursiLebih=make(isi);scene.add(kursiLebih);isi=S;
+ world.meja=()=>{kursiLebih.visible=AG().length>8;for(const a of ALL)if(a.meja&&!a.boss){a.meja.visible=!a.mati;if(!a.mati)a.meja.position.set(kursi(a.kur).x,0,kursi(a.kur).z)}};
  /* ruang rapat */
  a(rb(5.5,.16,2.6,.07),'#8a5a34',9.8,1.12,-3.8);for(const q of[-1.8,1.8])a(rb(.5,1.05,1.3,.05),'#6e4526',9.8+q,.53,-3.8);
  for(let i=0;i<8;i++)a(bx(.42,.02,.56),'#fff',i<4?CH[i][0]:i<6?7.6:12,1.21,i<4?-4.75:CH[i][1],0,i<4?0:1.57);
@@ -300,7 +343,7 @@ function world(){
  a(cy(.65,.65,.1,24),'#fff',-10.4,.75,5);a(cy(.07,.07,.7,8),INK,-10.4,.38,5);
  a(rb(.4,2.9,2.3,.04),'#d99a5b',-12.9,1.45,1);const bc=['#ff8a5c','#5b8def','#f4c430','#e87bb0','#9b7be0','#2fa66a'];for(let y=0;y<3;y++)for(let q=0;q<7;q++)a(bx(.3,.5+((q*7+y)%3)*.08,.2),bc[(q+y*2)%6],-12.72,.6+y*.9,.15+q*.27);
  for(const [x,z] of[[-12.4,-7.4],[3.6,-7.4],[13.9,6.6],[5.6,6.4],[14.1,-7.4]]){a(cy(.38,.28,.6,14),'#fff',x,.3,z);for(let q=0;q<7;q++)a(new X3.ConeGeometry(.2,1.35,5),q%2?'#2fa66a':'#3cc07e',x+Math.cos(q*.9)*.22,1.15,z+Math.sin(q*.9)*.22,Math.sin(q*.9)*.42,0,-Math.cos(q*.9)*.42)}
- a(cy(.36,.3,.75,14),'#7b8a83',dx(1)+1.6,.38,dz(1)+.5);
+ a(cy(.36,.3,.75,14),'#7b8a83',kursi(1).x+1.6,.38,kursi(1).z+.5);
  for(const x of[-9.9,-3.3])a(rb(4.6,2,.12,.04),'#fff',x,2.75,Z0+.08);
  for(let q=0;q<4;q++){a(cy(.03,.03,.8,6),INK,-9+q*3.9,4.9,-2);}
  S.length-=4;
@@ -327,13 +370,12 @@ function world(){
   {k:'#a86f48',p:'#1f2937',h:'#1d1411',x:[[rb(.86,.2,.86,.05),'#22304a',0,.74,0],[rb(.96,.2,.96,.08),'#2d3f61',0,.89,0],[rb(.7,.06,.34,.02),'#111827',0,.68,.52],[cy(.09,.09,.04,12),'#f4c430',0,.84,.49,1.57]],b:[[rb(.94,.62,.56,.05),'#2d3f61',0,.56,0],[cy(.1,.1,.05,6),'#f4c430',-.24,.66,.29,1.57]]},
   {k:'#ffd9bd',p:'#5b4a3a',h:'#e0a83c',x:[[rb(.84,.2,.84,.08),'#e0a83c',0,.79,-.02],[rb(.84,.42,.2,.08),'#e0a83c',0,.58,-.36],[rb(.88,.1,.88,.04),'#167a48',0,.66,0],[rb(.8,.05,.4,.02),'#39d088',0,.64,.56]],b:[[rb(.3,.14,.08,.03),'#ffd84a',0,.88,.28]]},
   {k:'#6f4630',p:'#30343b',h:'#9aa3a0',x:[[rb(.84,.2,.84,.08),'#2b2320',0,.78,0],...[-.24,0,.24].map(x=>[new X3.ConeGeometry(.15,.32,5),'#2b2320',x,.96,.05])],b:[[bx(.16,.55,.04),'#fff',0,.6,.27],[bx(.1,.5,.05),'#1b2320',0,.6,.285]]},
-  {k:'#c98f63',p:'#22304a',h:'#2b1d16',x:[[rb(.84,.26,.84,.1),'#2b1d16',0,.76,0],[rb(.84,.4,.2,.08),'#2b1d16',0,.56,-.35],[cy(.36,.33,.14,16),'#ffc928',0,.95,0],...[0,1,2,3,4,5].map(q=>[new X3.ConeGeometry(.09,.24,4),'#ffc928',Math.sin(q*1.047)*.29,1.1,Math.cos(q*1.047)*.29])],b:[[bx(.2,.6,.04),'#fff',0,.56,.26],[bx(.09,.5,.05),'#22304a',0,.58,.275]]},
-  {k:'#e3b18a',p:'#3a4a4a',h:'#3a2418',x:[[rb(.84,.28,.84,.1),'#3a2418',0,.77,0],[rb(.84,.7,.2,.08),'#3a2418',0,.45,-.36],[rb(.86,.08,.86,.03),'#f7f3e8',0,.66,0]]},
-  {k:'#7a4b32',p:'#4b4038',h:'#1d1411',x:[[rb(.84,.22,.84,.09),'#1d1411',0,.78,0],[rb(.9,.12,.9,.05),'#c2703d',0,.68,0]]},
-  {k:'#f5d3b3',p:'#38472a',h:'#8a5a34',x:[[rb(.84,.24,.84,.09),'#8a5a34',0,.78,0],[sp(.2),'#8a5a34',0,1,-.1]]},
-  {k:'#c98f63',p:'#33324a',h:'#111',x:[[rb(.84,.3,.84,.1),'#1a1a22',0,.77,0],...[-.19,.19].map(x=>[new X3.TorusGeometry(.14,.03,8,20),'#1a1a22',x,.45,.42])]}];
+  {k:'#c98f63',p:'#22304a',h:'#2b1d16',x:[[rb(.84,.26,.84,.1),'#2b1d16',0,.76,0],[rb(.84,.4,.2,.08),'#2b1d16',0,.56,-.35],[cy(.36,.33,.14,16),'#ffc928',0,.95,0],...[0,1,2,3,4,5].map(q=>[new X3.ConeGeometry(.09,.24,4),'#ffc928',Math.sin(q*1.047)*.29,1.1,Math.cos(q*1.047)*.29])],b:[[bx(.2,.6,.04),'#fff',0,.56,.26],[bx(.09,.5,.05),'#22304a',0,.58,.275]]}];
+ // Penampilan karyawan rekrutan dirangkai dari beberapa pilihan, tetap sama untuk nomor yang sama.
+ const rupa=n=>{const k=['#e3b18a','#7a4b32','#f5d3b3','#c98f63','#a86f48'][n%5],h=['#3a2418','#1d1411','#8a5a34','#1a1a22','#c2683a','#5a3a22','#e0a83c'][n%7],c=RUPA[(n+3)%7][0],atas=[rb(.84,.26,.84,.1),h,0,.77,0];
+  return{k,h,p:['#3a4a4a','#4b4038','#38472a','#33324a'][n%4],x:[atas,...[[[rb(.84,.7,.2,.08),h,0,.45,-.36]],[[rb(.9,.12,.9,.05),c,0,.68,0]],[[sp(.2),h,0,1,-.1]],[-.19,.19].map(x=>[new X3.TorusGeometry(.14,.03,8,20),'#1a1a22',x,.45,.42]),[[rb(.88,.3,.88,.12),c,0,.82,0],[rb(.7,.06,.34,.02),c,0,.7,.52]],[[cy(.62,.62,.07,24),c,0,.8,0],[cy(.36,.42,.3,20),c,0,.96,0]]][n%6]]}};
  const badge=a=>tex(96,96,g=>{g.translate(48,48);g.scale(2.3,2.3);g.strokeStyle='#fff';g.lineWidth=4;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(a.i))});
- ALL.forEach((a,i)=>{const L=look[i],r=a.o=new X3.Group(),b=a.body=new X3.Group();r.add(b);
+ world.tokoh=(a,i)=>{const L=look[i]||rupa(i-9),r=a.o=new X3.Group(),b=a.body=new X3.Group();r.add(b);
   const T0=make([[rb(.9,.95,.5,.06),a.c,0,.475,0],...(L.b||[])]);T0.position.y=.9;b.add(T0);
   a.head=make([[rb(.78,.76,.78,.16),L.k,0,.4,0],...L.x]);a.head.position.y=1.85;b.add(a.head);
   a.face=pic(F[0],.66,.66,{depthWrite:false});a.face.position.set(0,.36,.4);a.head.add(a.face);
@@ -342,20 +384,21 @@ function world(){
   a.ll=limb(.42,.95,.44,L.p,'#2a2a2a',-.23,.9);a.lr=limb(.42,.95,.44,L.p,'#2a2a2a',.23,.9);
   a.pap=make([[rb(.62,.8,.08,.02),'#d99a5b',0,0,0],[bx(.52,.68,.02),'#fff',0,-.02,.05],[bx(.24,.09,.06),'#7b8a83',0,.36,.05],...[.16,.02,-.12].map(y=>[bx(.36,.04,.02),'#8aa0b5',0,y,.06])]);a.pap.position.set(0,1.42,.72);a.pap.rotation.x=-.35;b.add(a.pap);
   a.mug=make([[cy(.13,.1,.3,12),'#8fd3ff']]);a.mug.position.set(.3,1.5,.7);b.add(a.mug);
+  a.meja=mejaBaru(a,a.boss);if(a.boss)a.meja.position.set(BX,0,BZ);
   if(a.i){const t=badge(a);if(i!==3&&i!==7&&i!==5){const m=pic(t,.42,.42,{depthWrite:false});m.position.set(0,1.38,.262);b.add(m)}
-   a.scr=tex(128,88,()=>{});a.ic=new Path2D(a.i);const m=a.layar=pic(a.scr,1.02,.7);put(m,dx(i)+.68-Math.sin(.25)*.06,1.86,dz(i)+.12+.06,-.25);a.sk=''}
+   a.scr=tex(128,88,()=>{});a.ic=new Path2D(a.i);const m=pic(a.scr,1.02,.7);m.position.set(.68-Math.sin(.25)*.06,1.86,.18);m.rotation.y=-.25;a.meja.add(m);a.sk=''}
   a.ring=new X3.Mesh(new X3.RingGeometry(.72,.9,32),new X3.MeshBasicMaterial({color:'#ff5a36',transparent:true,depthWrite:false}));a.ring.rotation.x=-1.571;a.ring.position.y=.07;r.add(a.ring);
-  a.pile=[0,1,2].map(q=>i<8?put(make([[bx(.5,.05,.66),q%2?'#eef3ff':'#fff']]),dx(i)-.8,1.23+q*.06,dz(i)):null);
-  if(i>8){a.meja=make(meja[i]);scene.add(a.meja)}
-  scene.add(r)});
+  a.pile=[0,1,2].map(q=>{if(i>7)return null;const m=make([[bx(.5,.05,.66),q%2?'#eef3ff':'#fff']]);m.position.set(-.8,1.23+q*.06,0);a.meja.add(m);return m});
+  scene.add(r)};
+ ALL.forEach(world.tokoh);world.ruang();world.meja();
  world.F=F;world.pf=[0,1,2,3].map(()=>{const m=make([[bx(.45,.05,.6),'#fff']]);scene.add(m);return m});
 }
 function board(){const g=screenTex.c.getContext('2d'),w=768,h=384,sp=meet.who>=0?ALL[meet.who]:null,key=[meet.on,meet.who,count.ok,count.no,count.rep,focus?.nama].join();if(board.k===key)return;board.k=key;
  g.fillStyle=meet.on?'#123c8c':'#0f2d22';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='left';g.textBaseline='alphabetic';g.font='700 58px "Space Grotesk",system-ui,sans-serif';g.fillText(meet.on?'Rapat harian':'Papan kantor',44,86);
- g.font='600 34px Inter,system-ui,sans-serif';g.fillText(meet.on?sp?'Giliran: '+sp.n:'Menunggu semua hadir':'Fokus: '+(focus?.nama||''),44,138,680);
+ g.font='600 34px Inter,system-ui,sans-serif';g.fillText(meet.on?sp?'Giliran: '+sp.n:'Menunggu semua hadir':'Proyek: '+(focus?.nama||''),44,138,680);
  [['Lolos',count.ok,'#7be0a8'],['Ditolak',count.no,'#ff9b80'],[live?'Tayang':'Laporan',count.rep,'#ffd84a']].forEach(([t,v,c],i)=>{const x=44+i*235;g.fillStyle=c;g.beginPath();g.roundRect(x,180,212,160,16);g.fill();g.fillStyle='#10201a';g.font='700 78px "Space Grotesk",system-ui,sans-serif';g.fillText(v,x+20,262);g.font='600 32px Inter,system-ui,sans-serif';g.fillText(t,x+20,316)});screenTex.needsUpdate=true}
 function pose(dt){
- ALL.forEach((a,i)=>{if(i>8){a.o.visible=a.meja.visible=a.layar.visible=!a.mati;if(a.mati)return}const mv=a.path.length>0,s=Math.sin(a.step*3.4),talk=a.sayT>0,wk=a.prog>0;let d=((a.f-a.rf+9.4248)%6.2832)-3.1416;a.rf+=d*Math.min(1,dt*9);
+ ALL.forEach((a,i)=>{a.o.visible=!a.mati;if(a.mati)return;const mv=a.path.length>0,s=Math.sin(a.step*3.4),talk=a.sayT>0,wk=a.prog>0;let d=((a.f-a.rf+9.4248)%6.2832)-3.1416;a.rf+=d*Math.min(1,dt*9);
   a.o.position.set(a.x,0,a.z);a.o.rotation.y=a.rf;const b=a.body;b.position.y=a.sit?-.08:mv?Math.abs(s)*.09:0;b.rotation.x=0;
   const u=a.sit?-1.5:mv?s*.75:0;a.ll.rotation.x=u;a.lr.rotation.x=a.sit?-1.5:-u;
   let L=mv?-s*.75:Math.sin(T*1.7+i)*.04,Q=-L;
@@ -378,7 +421,7 @@ function aim(dt){
    else{const c=AG().filter(a=>a.hold),w=AG().filter(a=>a.prog>0),r=l=>l[Math.floor(Math.random()*l.length)];shot=shot.k==='all'&&c.length?{k:'who',a:r(c),t:7}:shot.k==='who'&&!shot.w&&w.length?{k:'who',a:r(w),w:1,t:6}:{k:'all',t:7}}}
   if(shot.k==='talk'&&talker>=0)shot.a=ALL[talker]}
  const v=mode==='auto'?shot:mode==='who'?{k:'who',a:ALL[sel]}:{k:mode},t=Math.tan(cam.fov*Math.PI/360),as=cam.aspect,fit=(w,h)=>Math.max(w/(t*as),h/t);
- if(v.k==='all')Object.assign(goal,{x:.9,y:.2,z:.3,yaw:.36,p:.66,d:fit(15.4,9.4)+5});
+ if(v.k==='all')Object.assign(goal,{x:.9,y:.2,z:.3+baris*2.5,yaw:.36,p:.66+baris*.03,d:fit(15.4+baris*1.4,9.4+baris*2.4)+5});
  else if(v.k==='meet')Object.assign(goal,{x:9.8,y:1.6,z:-4.1,yaw:.12,p:.5,d:fit(5.4,3.6)+2});
  else if(v.a)Object.assign(goal,{x:v.a.x,y:1.5,z:v.a.z,yaw:.38,p:.42,d:fit(3.4,2.9)+1});
  const e=1-Math.exp(-dt*2.4);for(const q in goal)now[q]+=((q==='yaw'||q==='p'?goal[q]+turn[q]:goal[q])-now[q])*e;
@@ -386,7 +429,7 @@ function aim(dt){
 const setMode=m=>{mode=m;turn.yaw=turn.p=0;if(m==='auto')shot={k:'all',t:4};for(const q of['auto','all','meet'])$('c-'+q).setAttribute('aria-pressed',q===m)};
 
 /* ---------- label di atas kepala ---------- */
-labs.innerHTML=ALL.map(a=>`<div class="lab"><i></i><b>${esc(a.n)}</b><em></em></div>`).join('');
+const label=()=>labs.insertAdjacentHTML('beforeend','<div class="lab"><i></i><b></b><em></em></div>');ALL.forEach(label);
 const COL={kerja:'#ff5a36',jalan:'#2f7de1',rapat:'#9b4de0',diam:'#8a9690'};
 let cw=0,ch=0;
 function labels(){const v=new X3.Vector3(),px=ch/(2*Math.tan(cam.fov*Math.PI/360)*now.d),big=px>31,used=[];
@@ -402,13 +445,13 @@ const rec=r=>'<dl>'+r.map(([q,v,by])=>`<div class="${by.includes(sel)?'new':''}"
 const tab=(h,r)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(([c,x])=>`<tr class="${x?'new':''}">${c.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const none=w=>`<p class="empty">${w}</p>`;
 const V={
-OFFICE_CONFIG:()=>tab(['agent_id','status','jam_mulai','jam_selesai','kuota_harian'],[5,10,5,5,3,20,100,''].map((q,i)=>[[id(i),'ACTIVE',i<7?'08:00':'',i<7?'21:00':'',q],i===sel])),
+OFFICE_CONFIG:()=>tab(['agent_id','nama','status','jam_mulai','jam_selesai','kuota_harian'],AG().map(a=>{const i=no(a),j=i===7?['','']:jamnya(saved,a.id);return[[a.id,a.n,'ACTIVE',...j,[5,10,5,5,3,20,100,''][i]??1],i===sel]})),
 PRODUCTS:t=>t.d<0?none('Scout masih mencari produk berikutnya.'):rec([['prod_id','PRD-20261225-'+t.q,[0]],['nama_produk',t.p[0],[0]],['platform','Shopee Affiliate',[0]],['link_affiliate',t.ok?'https://contoh.example/'+t.sub:'PENDING_LINK',[0,5]],['sub_id',t.sub,[0]],['komisi_est',t.p[1]?'5% (est. '+rp(t.p[1])+')':'60% (tidak masuk akal)',[0]],['status_kurasi',t.d<1?'PENDING_VETTING':t.bad?'REJECTED':'APPROVED_FOR_CONTENT',[0,1]],['catatan_masalah','Masalah audiens yang dijawab produk ini',[0]],['catatan',t.d<1?'':t.bad?'AG-02: komisi tidak masuk akal':'AG-02: layak',[1]]]),
 CONTENT_QUEUE:t=>t.bad?none('Produk ini ditolak Vetter, jadi tidak dibuatkan konten.'):t.d<2?none('Belum ada draf untuk produk ini. Copywriter yang mengisinya.'):rec([['content_id','CNT-20261225-'+t.q,[2]],['prod_id','PRD-20261225-'+t.q,[2]],['jenis','EDUKASI',[2]],['judul_hook',t.p[t.d<3?4:5],[2,3]],['draf_teks',t.p[focus?.format==='video'?7:6],[2]],['jadwal_tayang',t.d<4?'PENDING_SLOT':'2026-12-26 19:30',[2,4]],['status',t.d>=5?'READY':t.ok?'APPROVED':'DRAFT',[2,4,5]],['catatan',t.d<3?'':'AG-04: brief visual'+(t.d>=5?', AG-06: link lolos':''),[3,5]]]),
 CASHIER_LEDGER:t=>t.d<6?none('Belum ada rekap untuk produk ini. Cashier yang mengisinya.'):rec([['tanggal','2026-12-27',[6]],['prod_id','PRD-20261225-'+t.q,[6]],['sub_id',t.sub,[6]],['klik',t.p[2],[6]],['order',t.p[3],[6]],['komisi_est',rp(t.p[1]*t.p[3]),[6]],['komisi_approved','Rp0',[6]],['status_payout','PENDING',[6]]]),
 SYSTEM_LOG:()=>tab(['agent_id','level','pesan'],log.map(([a,m])=>[[id(a),'INFO',m],a===sel]))};
-const N={OFFICE_CONFIG:'Jam kerja dan kuota ini contoh. Angka aslinya kamu atur di Google Sheets.',SYSTEM_LOG:'Log contoh dari simulasi.'};
-const KL={OFFICE_CONFIG:['agent_id','status','jam_mulai','jam_selesai','kuota_harian','terpakai'],PRODUCTS:['prod_id','nama_produk','platform','komisi_est','status_kurasi','link_affiliate','catatan_masalah','catatan'],CONTENT_QUEUE:['content_id','jenis','judul_hook','jadwal_tayang','status','draf_teks','catatan'],CASHIER_LEDGER:['tanggal','sub_id','klik','order','komisi_est','komisi_approved','status_payout'],SYSTEM_LOG:['waktu','agent_id','level','pesan']};
+const N={OFFICE_CONFIG:'Jam kerja mengikuti dasbor karyawan. Kuotanya contoh, angka aslinya kamu atur di Google Sheets.',SYSTEM_LOG:'Log contoh dari simulasi.'};
+const KL={OFFICE_CONFIG:['agent_id','nama','status','jam_mulai','jam_selesai','kuota_harian','terpakai'],PRODUCTS:['prod_id','nama_produk','platform','komisi_est','status_kurasi','link_affiliate','catatan_masalah','catatan'],CONTENT_QUEUE:['content_id','jenis','judul_hook','jadwal_tayang','status','draf_teks','catatan'],CASHIER_LEDGER:['tanggal','sub_id','klik','order','komisi_est','komisi_approved','status_payout'],SYSTEM_LOG:['waktu','agent_id','level','pesan']};
 const cut=v=>{v=String(v);return v.length>160?v.slice(0,160)+'...':v};
 function panelLive(){const r=live.tab[sh],l=catatan(sel);
  put('item',l?'Catatan terakhir, '+esc(l.waktu)+': '+esc(cut(l.pesan)):'Belum ada catatan kerja dari agen ini.');put('out','');
@@ -418,19 +461,20 @@ function panelLive(){const r=live.tab[sh],l=catatan(sel);
 const was={};
 const put=(i,h)=>{if(was[i]!==h){was[i]=h;$(i).innerHTML=h}};
 function panel(){const a=ALL[sel],t=a.last||{d:-1,p:P[0]};
- put('name',id(sel)+' '+esc(a.n));put('job',esc(a.j));const fk=focus&&fokusUntuk(saved,id(sel)),ar=fk&&agenF(fk,id(sel)).arahan;if(fk)put('dir',(fk.tim?.length?'<strong>Fokus tim:</strong> '+esc(fk.nama)+'. ':'')+(ar?'<strong>Arahan:</strong> '+esc(ar):''));put('now',esc(a.now));
+ put('name',id(sel)+' '+esc(a.n));put('job',esc(a.j));const fk=focus&&fokusUntuk(saved,id(sel)),ar=fk&&agenF(fk,id(sel)).arahan;if(fk)put('dir',(fk.tim?.length?'<strong>Proyek:</strong> '+esc(fk.nama)+'. ':'')+(ar?'<strong>Arahan:</strong> '+esc(ar):''));put('now',esc(a.now));
  if(live)return panelLive(a);
- if(sel>8){put('item','Agen ini baru tampil di simulasi. Setelah Google Sheets terhubung, ia mengerjakan skill-nya sekali sehari dan menyimpan hasilnya sebagai file kerja.');put('out','');put('sheet',V.SYSTEM_LOG());return put('note','')}
+ if(sel>8){put('item','Saat ini baru simulasi. Setelah Google Sheets terhubung, ia membaca file mentah, mengerjakan tugasnya sekali sehari, dan menaruh hasilnya di folder file jadi.');put('out','');put('sheet',V.SYSTEM_LOG());return put('note','')}
  put('item',a.last&&t.d>=0?'Produk terakhir di tangannya: '+esc(t.p[0]):'');
- const m=sel===4&&t.d>=4?'Konten menunggu persetujuan\n'+t.p[5]+'\nTayang 26 Des 2026, 19.30':sel===7&&t.d>=7?'Laporan harian kantor\n8 agen aktif, tidak ada error\n'+t.p[0]+'\n'+t.p[2]+' klik, '+t.p[3]+' order, estimasi '+rp(t.p[1]*t.p[3]):'';
+ const m=sel===4&&t.d>=4?'Konten menunggu persetujuan\n'+t.p[5]+'\nTayang 26 Des 2026, 19.30':sel===7&&t.d>=7?'Laporan harian kantor\n'+AG().length+' karyawan aktif, tidak ada error\n'+t.p[0]+'\n'+t.p[2]+' klik, '+t.p[3]+' order, estimasi '+rp(t.p[1]*t.p[3]):'';
  put('out',m?`<div class="tg"><strong>Pesan Telegram untukmu</strong>${esc(m)}</div>`:'');
  put('sheet',V[sh](t));put('note',N[sh]||'Bagian berwarna diisi atau diubah oleh '+esc(a.n)+'.')}
 function hud(){put('cap',esc(cap));put('talk',[...obrolan].reverse().map(([n,t])=>`<li><b>${esc(n)}:</b> ${esc(t)}</li>`).join('')||'<li>Belum ada percakapan.</li>');$('call').disabled=meet.on;put('call',meet.on?'Sedang rapat':'Panggil rapat');$('now').style.setProperty('--c',COL[ALL[sel].st]);AG().forEach(a=>{const i=no(a);put('n'+i,esc(a.now));const s=$('d'+i).firstElementChild.style;s.background=COL[a.st]})}
 function pick(i,follow=true){sel=i;sh=ALL[i].t;ALL.forEach((a,q)=>{if(!a.boss)$('d'+q).setAttribute('aria-pressed',q===i)});tabs();panel();if(follow)setMode('who')}
 const tabs=()=>TB.forEach(t=>$('t-'+t).setAttribute('aria-pressed',t===sh));
-$('team').innerHTML=ALL.map((a,i)=>a.boss?'':`<button id="d${i}"${a.mati?' hidden':''}><i></i><b>${esc(a.n)}</b><span id="n${i}"></span></button>`).join('');
+$('team').innerHTML='<button id="rek"><b>Rekrut karyawan</b><span>Tambah orang ke timmu</span></button>';
+const kartu=i=>$('rek').insertAdjacentHTML('beforebegin',`<button id="d${i}"><i></i><b></b><span id="n${i}"></span></button>`);A.forEach((_,i)=>kartu(i));
 $('tabs').innerHTML=TB.map(t=>`<button id="t-${t}">${t}</button>`).join('');
-$('team').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1))};
+$('team').onclick=e=>{const b=e.target.closest('button');if(b?.id==='rek'){$('open').click();$('adda').click()}else if(b)pick(+b.id.slice(1))};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){sh=b.id.slice(2);tabs();panel()}};
 const play=v=>{run=v;if(!v)diam();$('play').textContent=v?'Jeda':'Putar'};
 $('play').onclick=()=>play(!run);
@@ -451,7 +495,7 @@ for(const q of['auto','all','meet'])$('c-'+q).onclick=()=>setMode(q);
 $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen?.();p?.catch?.(()=>{$('full').textContent='Layar penuh tidak tersedia'});if(!p&&!document.fullscreenEnabled)$('full').textContent='Layar penuh tidak tersedia'};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 for(let i=0;i<3600;i++)tick(.05);
-meet.next=T+30;setMode(still?'all':'auto');pick(0,false);play(!still);cap='Kantor buka, semua agen mulai bekerja';hud();
+meet.next=T+30;setMode(still?'all':'auto');pick(0,false);play(!still);cap='Kantor buka, semua karyawan mulai bekerja';hud();
 try{if(!X3)throw 0;world();$('wait').remove()}catch(e){R=null;$('wait').textContent='Tampilan 3D tidak bisa dimuat di browser ini. Status tiap agen tetap berjalan di bawah.'}
 function size(){cw=stage.clientWidth;ch=stage.clientHeight;if(!R||!cw||!ch)return;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(cw,ch);cam.aspect=cw/ch;cam.updateProjectionMatrix();for(const e of labs.children)e.k=null}
 function render(dt){if(!R)return;R.setClearColor(getComputedStyle(stage).backgroundColor);pose(dt);aim(dt);cam.updateMatrixWorld();labels();R.render(scene,cam)}
@@ -463,91 +507,121 @@ addEventListener('pointermove',e=>{if(!drag||(!e.buttons&&e.pointerType==='mouse
 addEventListener('pointercancel',()=>{drag=null});
 addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||!R||Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>8)return;const r=stage.getBoundingClientRect(),v=new X3.Vector3();let b=-1,m=Math.max(34,cw*.05);AG().forEach(a=>{const i=no(a);v.set(a.x,1.5,a.z).project(cam);const q=Math.hypot((v.x+1)/2*cw-(e.clientX-r.left),(1-v.y)/2*ch-(e.clientY-r.top));if(q<m){m=q;b=i}});if(b>=0)pick(b)});
 
-/* ---------- pengaturan fokus dan skill ---------- */
+/* ---------- dasbor karyawan ---------- */
 const copy=o=>JSON.parse(JSON.stringify(o)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const {aktif:F0,fokus:FL,skills:K0}=window.KANTOR;
-const base=()=>({fokus:F0,F:Object.fromEntries(FL.map(f=>[f.id,copy(f)])),K:{...K0},T:[],B:{folder:'',susun:'agen'}});
-// fokus = fokus perusahaan. Fokus dengan anggota tim berlaku hanya untuk anggotanya.
-const fokusUntuk=(s,a)=>Object.values(s.F).find(f=>f.tim?.includes(a))||s.F[s.fokus],agenF=(f,a)=>f.agen[a]||{label:'Mengerjakan tugas',arahan:''};
-let saved=base(),D=copy(saved),ag=0,pf=F0,db=null,ready=false,rev=0,gitRev=0,busy=false,note='';
-const dlg=$('set'),aid=()=>id(ag),cur=()=>D.F[pf]||D.F[pf=D.fokus],tam=()=>D.T.find(t=>t.id===aid()),dirty=()=>!same(saved,D);
-function use(meetNow){const f=saved.F[saved.fokus];focus=f;
- X.forEach((a,q)=>{const i=q+9,t=saved.T.find(t=>t.id===id(i)),mati=!t;if(t){a.n=t.nama;a.jab=t.jabatan;a.j=t.jabatan+'. Agen tambahan yang kamu buat.'}if(a.mati!==mati){a.mati=mati;mulai(a,i)}$('d'+i).hidden=mati;$('d'+i).querySelector('b').textContent=a.n});
- if(ALL[sel].mati)pick(0,false);if(ALL[ag].mati&&!D.T.some(t=>t.id===id(ag)))ag=0;if(shot.a?.mati)shot={k:'all',t:4};
- AG().forEach(a=>{const k=id(no(a));a.w=agenF(fokusUntuk(saved,k),k).label});
- const tim=Object.values(saved.F).filter(x=>x.tim?.length);$('fok').textContent='Fokus: '+f.nama+tim.map(x=>', tim '+x.nama+' ('+x.tim.length+' agen)').join('');cap='Fokus kantor sekarang: '+f.nama;if(meetNow&&run)callMeet();panel();hud()}
+// F = proyek (di repo bernama fokus), fokus = proyek utama, K = SKILL.md, T = karyawan rekrutan, P = jam dan siapa yang berhenti, B = tempat file.
+const base=()=>({fokus:F0,F:Object.fromEntries(FL.map(f=>[f.id,copy(f)])),K:{...K0},T:[],P:{jam:['08:00','21:00'],berhenti:[],khusus:{}},B:{mentah:'',proses:'',jadi:''}});
+// Proyek dengan tim sendiri hanya berlaku untuk anggotanya.
+const fokusUntuk=(s,a)=>Object.values(s.F).find(f=>f.tim?.includes(a))||s.F[s.fokus],agenF=(f,a)=>f.agen[a]||{label:'Mengerjakan tugas',arahan:''},jamnya=(s,a)=>s.P.khusus[a]||s.P.jam;
+const AIH={'AG-01':2,'AG-02':2,'AG-03':3,'AG-04':3}; // batas permintaan Claude per hari, sama dengan MAKS_PANGGILAN_AI di Code.gs
+const DAMPAK={'AG-01':'tidak ada pencarian produk baru.','AG-02':'produk baru tertahan di pemeriksaan dan tidak sampai ke Copywriter.','AG-03':'tidak ada draf konten baru.','AG-04':'judul tidak dipertajam, dan draf langsung dijadwalkan.','AG-05':'konten tidak dijadwalkan dan tidak dikirim ke Telegram untuk disetujui.','AG-06':'link tidak dicek, jadi konten yang kamu setujui tidak pindah ke folder jadi.','AG-07':'laporan komisi tidak bisa diimpor.','AG-08':'tidak ada laporan harian.'};
+const TF=[['mentah','File mentah','Taruh bahan di sini: teks, CSV, Google Docs, atau Google Sheets. Karyawan rekrutan membaca 5 file terbaru.'],['proses','File yang sedang dikerjakan','Draf konten dan tugas yang belum selesai.'],['jadi','File yang sudah jadi','Konten siap posting, laporan harian, dan hasil karyawan rekrutan.']];
+$('bt').innerHTML=TF.map(([k,n,t])=>`<label>${n}<small style="margin:2px 0 0;font-weight:400">${t} <a id="b-${k}" target="_blank" rel="noopener">Buka folder</a></small><input data-f="${k}" autocomplete="off" placeholder="Kosong: dibuat otomatis"></label>`).join('');
+let saved=base(),D=copy(saved),pk='',pf=F0,db=null,ready=false,rev=0,gitRev=0,busy=false,note='';
+const dlg=$('set'),cur=()=>D.F[pf]||D.F[pf=D.fokus],tam=()=>D.T.find(t=>t.id===pk),dirty=()=>!same(saved,D);
+const semuaA=s=>[...A.map(a=>a.id),...s.T.map(t=>t.id)],kerjaA=s=>semuaA(s).filter(k=>!s.P.berhenti.includes(k));
+const namaA=k=>D.T.find(t=>t.id===k)?.nama||A.find(a=>a.id===k)?.n||'Karyawan baru',jabA=k=>D.T.find(t=>t.id===k)?.jabatan||A.find(a=>a.id===k)?.jab||'Belum diisi';
+/** Menyamakan kantor 3D dengan pengaturan tersimpan. jalan = karyawan masuk dan keluar dengan berjalan. */
+function use(meetNow,jalan){const f=saved.F[saved.fokus];focus=f;
+ for(const t of saved.T){let a=ALL.find(a=>a.id===t.id);if(!a){const n=ALL.length-9,[c,i]=RUPA[n%7];a={id:t.id,c,i,t:'SYSTEM_LOG',mati:true};ALL.push(a);label();kartu(ALL.length-1);if(R)world.tokoh(a,ALL.length-1)}Object.assign(a,{n:t.nama,jab:t.jabatan,j:t.jabatan+'. '+t.tugas})}
+ const kerja=kerjaA(saved);for(const a of ALL)if(!a.boss&&aktif(a)&&!kerja.includes(a.id))berhentikan(a,jalan);
+ for(const a of ALL)if(!a.boss&&!aktif(a)&&kerja.includes(a.id))rekrut(a,jalan);
+ ALL.forEach((a,i)=>{if(a.boss)return;$('d'+i).hidden=!aktif(a);$('d'+i).querySelector('b').textContent=a.n;if(aktif(a))a.w=agenF(fokusUntuk(saved,a.id),a.id).label});
+ if(!aktif(ALL[sel]))pick(no(AG()[0]),false);if(shot.a&&!aktif(shot.a))shot={k:'all',t:4};if(mode==='who'&&jalan)setMode('auto');
+ const tim=Object.values(saved.F).filter(x=>x.tim?.length);$('fok').textContent='Proyek: '+f.nama+tim.map(x=>', '+x.nama+' ('+x.tim.filter(k=>kerja.includes(k)).length+' orang)').join('')+'. '+kerja.length+' karyawan.';cap='Proyek kantor sekarang: '+f.nama;if(meetNow&&run)callMeet();panel();hud()}
 function status(){const d=dirty();$('save').disabled=!ready||busy||!d;$('undo').hidden=!d||busy;
- $('st').textContent=busy?'Menyimpan':!ready?note||'Memuat pengaturan tersimpan':note?note:d?'Ada perubahan yang belum disimpan.':live?'Pengaturan ini dipakai agen asli mulai tugas berikutnya. File di GitHub tidak berubah.':!db?'Pengaturan tersimpan di browser ini saja, dan dipakai simulasi. Hubungkan data asli supaya agen asli ikut memakainya.':rev===gitRev?'Pengaturan ini sama dengan yang ada di GitHub.':'Tersimpan dan dipakai di kantor 3D. File di GitHub belum berubah.';
+ $('st').textContent=busy?'Menyimpan':!ready?note||'Memuat data tersimpan':note?note:d?'Ada perubahan yang belum disimpan.':live?'Dipakai karyawan asli mulai tugas berikutnya.':!db?'Tersimpan di browser ini saja, dan dipakai simulasi. Hubungkan data asli supaya karyawanmu benar-benar bekerja.':rev===gitRev?'Pengaturan ini sama dengan yang ada di GitHub.':'Tersimpan dan dipakai di kantor 3D. File di GitHub belum berubah.';
  $('git').hidden=!(ready&&db&&!d&&!busy&&rev!==gitRev)}
-const namaA=k=>D.T.find(t=>t.id===k)?.nama||ALL.find((a,i)=>id(i)===k&&i<8)?.n||'Tanpa nama',semuaA=()=>[...A.map((_,i)=>id(i)),...D.T.map(t=>t.id)];
-function chips(){$('fl').innerHTML=Object.values(D.F).map(f=>`<button type="button" data-f="${esc(f.id)}" aria-pressed="${f.id===pf}"><b>${esc(f.nama||'Tanpa nama')}</b><span>${f.tim?'Tim, '+f.tim.length+' agen':f.id===D.fokus?'Fokus perusahaan':'Tidak dipakai'}</span></button>`).join('')+'<button type="button" id="addf"><b>Tambah fokus</b><span>Salin dari yang dipilih</span></button>';
- $('al').innerHTML=semuaA().map(k=>`<button type="button" data-a="${k}" aria-pressed="${k===aid()}">${esc(namaA(k))}</button>`).join('')+(D.T.length<4?'<button type="button" id="adda">Tambah agen</button>':'');
- const f=cur();$('ck0').checked=!f.tim;$('ck1').checked=!!f.tim;$('tim').hidden=!f.tim;
- $('tl').innerHTML=semuaA().map(k=>{const l=Object.values(D.F).find(x=>x!==f&&x.tim?.includes(k));return `<label class="pil"><input type="checkbox" data-t="${k}"${f.tim?.includes(k)?' checked':''}>${esc(namaA(k))}${l?' (di '+esc(l.nama)+')':''}</label>`}).join('')}
-function fill(){chips();const f=cur(),g=agenF(f,aid()),t=tam();$('fn').value=f.nama;$('fd').value=f.deskripsi;$('aw').value=g.label;$('aa').value=g.arahan;$('aal').textContent='Arahan khusus pada fokus '+(f.nama||'ini');
- $('an').textContent=aid()+' '+(t?'(agen tambahan)':A[ag].n);$('baru').hidden=$('dela').hidden=!t;$('dsr').hidden=$('rst').hidden=!!t;if(t){$('xn').value=t.nama;$('xj').value=t.jabatan;$('xs').value=t.skill}else $('ab').value=D.K[aid()];
- $('ket').textContent=t?(live?'':'Sebelum Google Sheets terhubung, agen ini hanya tampil di simulasi. Setelah terhubung: ')+'Claude mengerjakan skill ini sekali sehari, lalu hasilnya masuk ke folder file kerja. Tiap agen tambahan menambah biaya Claude.':ag>3?'Agen ini bekerja dengan aturan tetap di Apps Script. Arahan dan skill di sini belum mengubah cara kerjanya.':'';
- $('bf').value=D.B.folder;$('bs').value=D.B.susun;$('delf').hidden=FL.some(x=>x.id===f.id);status()}
-const edit=()=>{const f=cur(),t=tam(),g={label:$('aw').value,arahan:$('aa').value};f.nama=$('fn').value;f.deskripsi=$('fd').value;if(!same(agenF(f,aid()),g))f.agen[aid()]=g;
- if(t){t.nama=$('xn').value;t.jabatan=$('xj').value;t.skill=$('xs').value}else D.K[aid()]=$('ab').value;D.B={folder:$('bf').value.trim(),susun:$('bs').value};note='';status()};
-const perusahaan=()=>Object.values(D.F).find(x=>!x.tim);
+const titik=j=>j.map(x=>x.replace(':','.')).join(' sampai ');
+function chips(){$('fl').innerHTML=Object.values(D.F).map(f=>`<button type="button" data-f="${esc(f.id)}" aria-pressed="${f.id===pf}"><b>${esc(f.nama||'Tanpa nama')}</b><span>${f.tim?'Tim, '+f.tim.length+' orang':f.id===D.fokus?'Proyek utama':'Tidak berjalan'}</span></button>`).join('')+'<button type="button" id="addf"><b>Tambah proyek</b><span>Salin dari yang dipilih</span></button>';
+ const kerja=kerjaA(D),lama=semuaA(D).filter(k=>!kerja.includes(k)),n=kerja.reduce((x,k)=>x+(k>'AG-08'?1:AIH[k]||0),0);
+ $('kr').textContent=kerja.length+' karyawan aktif, paling banyak '+MAKS+'. Tim ini memakai paling banyak '+n+' permintaan Claude berbayar per hari. Tiap karyawan baru menambah 1.';
+ $('al').innerHTML=kerja.map(k=>`<li><button type="button" class="ka" data-a="${k}" aria-pressed="${k===pk}"><b>${esc(namaA(k))}</b><span>${esc(jabA(k))}, ${k==='AG-08'?'lapor sekitar 20.00':titik(jamnya(D,k))}</span></button><div class="ak"><button type="button" data-b="${k}">${k>'AG-08'&&!saved.T.some(t=>t.id===k)?'Batal':'Berhentikan'}</button></div></li>`).join('');
+ $('lalu').hidden=!lama.length;$('bl').innerHTML=lama.map(k=>`<li><div class="ka"><b>${esc(namaA(k))}</b><span>${esc(jabA(k))}</span></div><div class="ak"><button type="button" data-l="${k}">Rekrut lagi</button>${k>'AG-08'?`<button type="button" data-h="${k}">Hapus</button>`:''}</div></li>`).join('');
+ $('damp').innerHTML=lama.filter(k=>DAMPAK[k]).map(k=>`<li><b>Tanpa ${esc(namaA(k))}:</b> ${DAMPAK[k]}</li>`).join('');$('adda').disabled=kerja.length>=MAKS;
+ const f=cur();$('ck0').checked=!f.tim;$('ck1').checked=!!f.tim;$('tim').hidden=!f.tim;$('fdl').textContent='Tujuan proyek '+(f.nama||'ini');
+ $('tl').innerHTML=kerja.map(k=>{const l=Object.values(D.F).find(x=>x!==f&&x.tim?.includes(k));return `<label class="pil"><input type="checkbox" data-t="${k}"${f.tim?.includes(k)?' checked':''}>${esc(namaA(k))}${l?' (di '+esc(l.nama)+')':''}</label>`}).join('')}
+function fill(){if(pk&&!kerjaA(D).includes(pk))pk='';chips();const f=cur();$('fn').value=f.nama;$('fd').value=f.deskripsi;[$('j0').value,$('j1').value]=D.P.jam;
+ for(const [k] of TF){$('bt').querySelector(`[data-f=${k}]`).value=D.B[k];const l=$('b-'+k),u=live?.folder?.[k];l.hidden=!u;if(u)l.href=u}
+ $('delf').hidden=FL.some(x=>x.id===f.id);$('form').hidden=!pk;status();if(!pk)return;
+ const g=agenF(f,pk),t=tam();$('aw').value=g.label;$('aa').value=g.arahan;$('aal').textContent='Arahan khusus pada proyek '+(f.nama||'ini');
+ $('an').textContent=t?t.nama||'Karyawan baru':pk+' '+namaA(pk);$('baru').hidden=!t;$('dsr').hidden=$('rst').hidden=!!t;if(t){$('xn').value=t.nama;$('xj').value=t.jabatan;$('xt').value=t.tugas;$('xs').value=t.skill}else $('ab').value=D.K[pk];
+ $('ket').textContent=t?(live?'':'Sebelum Google Sheets terhubung, ia hanya tampil di simulasi. Setelah terhubung: ')+'Claude mengerjakan tugas ini sekali sehari dari file mentah, lalu hasilnya masuk ke folder file jadi.':pk>'AG-04'?'Karyawan ini bekerja dengan aturan tetap di Apps Script. Mengubah skill di sini belum mengubah cara kerjanya.':'';
+ const j=D.P.khusus[pk];$('jk').hidden=pk==='AG-08';$('jx').checked=!!j;$('jy').hidden=!j;[$('jx0').value,$('jx1').value]=j||D.P.jam}
+const edit=()=>{const f=cur(),t=tam();f.nama=$('fn').value;f.deskripsi=$('fd').value;D.P.jam=[$('j0').value,$('j1').value];for(const [k] of TF)D.B[k]=$('bt').querySelector(`[data-f=${k}]`).value.trim();note='';
+ if(pk){const g={label:$('aw').value,arahan:$('aa').value};if(!same(agenF(f,pk),g))f.agen[pk]=g;if(t){t.nama=$('xn').value;t.jabatan=$('xj').value;t.tugas=$('xt').value;t.skill=$('xs').value}else D.K[pk]=$('ab').value;
+  if($('jx').checked)D.P.khusus[pk]=[$('jx0').value,$('jx1').value];else delete D.P.khusus[pk];$('jy').hidden=!$('jx').checked}
+ status()};
+const utama=()=>Object.values(D.F).find(x=>!x.tim),pulih=()=>D.F[saved.fokus]&&!D.F[saved.fokus].tim?saved.fokus:utama().id;
 dlg.addEventListener('input',e=>{const q=e.target,f=cur();
  if(q.name==='cak'){note='';if(q.id==='ck0'){delete f.tim;D.fokus=f.id}
-  else if(!Object.values(D.F).some(x=>x!==f&&!x.tim)){note='Harus ada satu fokus untuk seluruh perusahaan. Tambah fokus baru dulu, lalu jadikan yang itu fokus tim.'}
-  else{f.tim=[];if(D.fokus===f.id)D.fokus=D.F[saved.fokus]&&!D.F[saved.fokus].tim?saved.fokus:perusahaan().id}
+  else if(!Object.values(D.F).some(x=>x!==f&&!x.tim)){note='Harus ada satu proyek utama untuk semua karyawan. Tambah proyek baru dulu, lalu pilih tim untuk yang itu.'}
+  else{f.tim=[];if(D.fokus===f.id)D.fokus=pulih()}
   chips();return status()}
  if(q.dataset.t){const k=q.dataset.t;for(const x of Object.values(D.F))if(x.tim)x.tim=x.tim.filter(y=>y!==k);if(q.checked)f.tim.push(k);note='';chips();$('tl').querySelector(`[data-t="${k}"]`).focus();return status()}
- edit();if(q.id==='fn'||q.id==='xn')chips()});
-$('fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;note='';if(b.id==='addf'){const n=copy(cur());n.id='fokus-'+Date.now().toString(36);n.nama='Fokus baru';if(n.tim)n.tim=[];D.F[n.id]=n;pf=n.id;if(!n.tim)D.fokus=n.id;fill();$('fn').focus();$('fn').select()}else{pf=b.dataset.f;if(!cur().tim)D.fokus=pf;fill();$('fl').querySelector('[aria-pressed=true]').focus()}};
-const nomor=k=>ALL.findIndex((a,i)=>!a.boss&&id(i)===k);
-$('al').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='adda'){const k=X.map((_,q)=>id(q+9)).find(k=>!D.T.some(t=>t.id===k));D.T.push({id:k,nama:'',jabatan:'',skill:''});D.T.sort((a,b)=>a.id<b.id?-1:1);ag=nomor(k);note='';fill();$('xn').focus()}else{ag=nomor(b.dataset.a);note='';fill();$('al').querySelector('[aria-pressed=true]').focus()}};
-$('dela').onclick=()=>{const k=aid();D.T=D.T.filter(t=>t.id!==k);for(const f of Object.values(D.F)){if(f.tim)f.tim=f.tim.filter(x=>x!==k);delete f.agen[k]}ag=0;note='';fill()};
-$('delf').onclick=()=>{const k=cur().id;if(!Object.values(D.F).some(x=>x.id!==k&&!x.tim)){note='Harus ada satu fokus untuk seluruh perusahaan.';return status()}delete D.F[k];if(D.fokus===k)D.fokus=D.F[saved.fokus]&&!D.F[saved.fokus].tim?saved.fokus:perusahaan().id;pf=D.fokus;note='';fill()};
-$('rst').onclick=()=>{const o=FL.find(f=>f.id===pf)||FL.find(f=>f.id===F0);cur().agen[aid()]=copy(o.agen[aid()]);D.K[aid()]=K0[aid()];note='';fill()};
-$('undo').onclick=()=>{D=copy(saved);pf=D.fokus;if(ag>8&&!tam())ag=0;note='';fill()};
-$('open').onclick=()=>{ag=sel;pf=D.fokus;fill();dlg.showModal()};
+ edit();if(['fn','xn','xj','j0','j1','jx','jx0','jx1'].includes(q.id))chips()});
+$('fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;note='';if(b.id==='addf'){const n=copy(cur());n.id='proyek-'+Date.now().toString(36);n.nama='Proyek baru';if(n.tim)n.tim=[];D.F[n.id]=n;pf=n.id;if(!n.tim)D.fokus=n.id;fill();$('fn').focus();$('fn').select()}else{pf=b.dataset.f;if(!cur().tim)D.fokus=pf;fill();$('fl').querySelector('[aria-pressed=true]').focus()}};
+const buka=k=>{pk=k;note='';fill();if(k)$('form').scrollIntoView({block:'nearest'})};
+const keluarkan=k=>{D.T=D.T.filter(t=>t.id!==k);D.P.berhenti=D.P.berhenti.filter(x=>x!==k);delete D.P.khusus[k];for(const f of Object.values(D.F)){if(f.tim)f.tim=f.tim.filter(x=>x!==k);delete f.agen[k]}};
+$('adda').onclick=()=>{const n=Math.max(8,...D.T.map(t=>+t.id.slice(3)))+1;let q=n;if(n>99){q=9;while(D.T.some(t=>+t.id.slice(3)===q))q++}
+ const k='AG-'+String(q).padStart(2,'0');D.T.push({id:k,nama:'',jabatan:'',tugas:'',skill:''});D.T.sort((a,b)=>a.id<b.id?-1:1);buka(k);$('xn').focus()};
+$('al').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;if(!k){buka(b.dataset.a===pk?'':b.dataset.a);return}
+ if(b.textContent==='Batal')keluarkan(k);else if(kerjaA(D).length<2){note='Kantor butuh paling sedikit 1 karyawan aktif.';return status()}else D.P.berhenti=[...D.P.berhenti,k].sort();
+ if(pk===k)pk='';note='';fill();$('adda').focus()};
+$('bl').onclick=e=>{const b=e.target.closest('button');if(!b)return;note='';if(b.dataset.h)keluarkan(b.dataset.h);else if(kerjaA(D).length>=MAKS)note='Sudah '+MAKS+' karyawan aktif. Berhentikan satu dulu.';else D.P.berhenti=D.P.berhenti.filter(x=>x!==b.dataset.l);fill();$('adda').focus()};
+$('delf').onclick=()=>{const k=cur().id;if(!Object.values(D.F).some(x=>x.id!==k&&!x.tim)){note='Harus ada satu proyek utama untuk semua karyawan.';return status()}delete D.F[k];if(D.fokus===k)D.fokus=pulih();pf=D.fokus;note='';fill()};
+$('rst').onclick=()=>{const o=FL.find(f=>f.id===pf)||FL.find(f=>f.id===F0);cur().agen[pk]=copy(o.agen[pk]);D.K[pk]=K0[pk];note='';fill()};
+$('undo').onclick=()=>{D=copy(saved);pf=D.fokus;note='';fill()};
+$('open').onclick=()=>{pk='';pf=D.fokus;fill();dlg.showModal()};
 $('shut').onclick=()=>dlg.close();
 $('git').onclick=async()=>{const t='Terapkan pengaturan skill kantor ke GitHub';try{await navigator.clipboard.writeText(t);$('git').textContent='Tersalin, tempel di chat proyek'}catch{$('git').textContent='Tulis di chat: '+t}};
 const LS='kantor-pengaturan';
 $('save').onclick=async()=>{
- const f=cur();if(Object.values(D.F).some(x=>!x.nama.trim())){note='Nama fokus belum diisi.';return status()}
+ const f=cur();if(Object.values(D.F).some(x=>!x.nama.trim())){note='Nama proyek belum diisi.';return status()}
  const x=Object.keys(D.K).find(k=>!D.K[k].trim());if(x){note='Skill dasar '+x+' masih kosong.';return status()}
- for(const t of D.T){const y=['nama','jabatan','skill'].find(y=>!t[y].trim());if(y){ag=nomor(t.id);fill();note=(y==='skill'?'Skill':y==='nama'?'Nama':'Jabatan')+' agen '+(t.nama.trim()||t.id)+' belum diisi.';return status()}}
- const kosong=Object.values(D.F).find(x=>x.tim&&!x.tim.length);if(kosong){note='Fokus tim '+kosong.nama+' belum punya anggota.';return status()}
- if(D.B.folder&&!/[-\w]{20,}/.test(D.B.folder)){note='Link folder Google Drive tidak dikenali. Salin link folder dari Google Drive.';return status()}
- if(live&&!(live.versi>=2)){note='Code.gs di Google Sheets masih versi lama. Tempel versi terbaru dari GitHub dan deploy ulang, lalu simpan lagi.';return status()}
+ for(const t of D.T){const y=['nama','jabatan','tugas','skill'].find(y=>!t[y].trim());if(y&&!D.P.berhenti.includes(t.id)){buka(t.id);note={nama:'Nama',jabatan:'Role',tugas:'Tugas',skill:'Skill'}[y]+' '+(t.nama.trim()||'karyawan baru')+' belum diisi.';return status()}}
+ const kosong=Object.values(D.F).find(x=>x.tim&&!x.tim.length);if(kosong){note='Tim proyek '+kosong.nama+' belum punya anggota.';return status()}
+ for(const [k,j] of [['',D.P.jam],...Object.entries(D.P.khusus)])if(!j[0]||!j[1]||j[0]>=j[1]){if(k)buka(k);note='Jam kerja '+(k?namaA(k):'tim')+' belum benar. Jam mulai harus lebih awal dari jam selesai.';return status()}
+ for(const [k,n] of TF)if(D.B[k]&&!/[-\w]{20,}/.test(D.B[k])){note='Link folder '+n.toLowerCase()+' tidak dikenali. Salin link folder dari Google Drive.';return status()}
+ if(live&&!(live.versi>=3)){note='Code.gs di Google Sheets masih versi lama. Tempel versi terbaru dari GitHub dan deploy ulang, lalu simpan lagi.';return status()}
  for(const q of Object.values(D.F))for(const k in q.agen)if(!q.agen[k].label.trim())q.agen[k].label=FL[0].agen[k]?.label||'Mengerjakan tugas';
  let pesan='';busy=true;note='';status();dlg.inert=true;const next=copy(D),r=Date.now();
  try{
   if(live){
-   const o=await api({aksi:'simpan_pengaturan',pengaturan:{fokus:next.fokus,F:Object.values(next.F).filter(f=>!same(f,FL.find(x=>x.id===f.id))),K:Object.entries(next.K).filter(([k,t])=>t!==K0[k]),T:next.T,B:next.B}});
+   const o=await api({aksi:'simpan_pengaturan',pengaturan:{fokus:next.fokus,F:Object.values(next.F).filter(f=>!same(f,FL.find(x=>x.id===f.id))),K:Object.entries(next.K).filter(([k,t])=>t!==K0[k]),T:next.T,P:next.P,B:next.B}});
    if(!o.ok){note='Belum tersimpan: '+o.error+'.';throw 0}
-   pesan='Tersimpan dan dipakai agen asli. File kerja masuk ke folder "'+(o.folder||'HQ - File kerja')+'".';segar();
+   live.folder=o.folder;segar();
   }else if(db){
    for(const k in next.F)if(!same(next.F[k],saved.F[k]))await db.doc('fokus/'+k).set(next.F[k]);
    for(const k in next.K)if(next.K[k]!==saved.K[k])await(next.K[k]===K0[k]?db.doc('skills/'+k).delete():db.doc('skills/'+k).set({teks:next.K[k]}));
-   await db.doc('kantor/pengaturan').set({fokus:next.fokus,rev:r,tambahan:next.T,berkas:next.B});
+   await db.doc('kantor/pengaturan').set({fokus:next.fokus,rev:r,tambahan:next.T,proyek:next.P,berkas:next.B});
    for(const k in saved.F)if(!next.F[k])await db.doc('fokus/'+k).delete();
   }else localStorage.setItem(LS,JSON.stringify(next));
-  const ch=next.fokus!==saved.fokus;saved=next;rev=r;use(ch);
+  const ch=next.fokus!==saved.fokus,l=kerjaA(saved),n=kerjaA(next),sebut=(q,t)=>q.length?' '+(q.length>3?q.length+' orang':q.map(namaA).join(', '))+' '+t+'.':'';
+  pesan='Tersimpan.'+sebut(n.filter(k=>!l.includes(k)),'mulai bekerja')+sebut(l.filter(k=>!n.includes(k)),'berhenti')+(live?' Dipakai karyawan asli mulai putaran berikutnya.':db?'':' Baru di simulasi, karena Google Sheets belum terhubung.');
+  saved=next;rev=r;use(ch,true);
  }catch(e){note=note||'Gagal menyimpan. Perubahanmu masih ada di sini, coba lagi.'}
  busy=false;dlg.inert=false;if(!dirty())note=pesan;fill()};
-const merge=(s,o)=>{for(const f of o.F)if(f&&f.id&&f.agen&&A.every((_,i)=>f.agen[id(i)]))s.F[f.id]=copy(f);for(const [k,t] of o.K)if(K0[k]&&typeof t==='string')s.K[k]=t;if(Array.isArray(o.T))s.T=o.T.filter(t=>t&&/^AG-(09|1[0-2])$/.test(t.id)&&t.nama&&t.jabatan&&t.skill).map(({id,nama,jabatan,skill})=>({id,nama,jabatan,skill}));if(o.B)s.B={folder:o.B.folder||'',susun:o.B.susun||'agen'};if(s.F[o.fokus])s.fokus=o.fokus;return s};
+const merge=(s,o)=>{for(const f of o.F)if(f&&f.id&&f.agen&&A.every((_,i)=>f.agen[id(i)]))s.F[f.id]=copy(f);for(const [k,t] of o.K)if(K0[k]&&typeof t==='string')s.K[k]=t;if(Array.isArray(o.T))s.T=o.T.filter(t=>t&&/^AG-(09|[1-9]\d)$/.test(t.id)&&t.nama&&t.jabatan&&t.skill).map(({id,nama,jabatan,tugas,skill})=>({id,nama,jabatan,tugas:tugas||jabatan,skill}));
+ const ada=semuaA(s),jam=j=>Array.isArray(j)&&j.length===2&&j.every(x=>typeof x==='string');if(o.P&&jam(o.P.jam)){s.P.jam=[...o.P.jam];s.P.berhenti=ada.filter(k=>o.P.berhenti?.includes(k));for(const k of ada)if(jam(o.P.khusus?.[k]))s.P.khusus[k]=[...o.P.khusus[k]]}
+ if(o.B)for(const [k] of TF){const v=o.B[k]||'';s.B[k]=/^[-\w]{20,}$/.test(v)?'https://drive.google.com/drive/folders/'+v:v}
+ if(s.F[o.fokus])s.fokus=o.fokus;return s};
 async function load(){
  let s=base();
  try{
   db=window.claude?.use?await window.claude.use('db'):null;
   if(db){const late=new Promise((_,n)=>setTimeout(()=>n(Error('lama')),10000));
    const [p,g,f,k]=await Promise.race([Promise.all([db.doc('kantor/pengaturan').get(),db.doc('kantor/github').get(),db.collection('fokus').get(),db.collection('skills').get()]),late]);
-   if(p.exists){rev=p.data().rev;s=merge(s,{F:f.docs.map(d=>d.data()),K:k.docs.map(d=>[d.id,d.data().teks]),fokus:p.data().fokus,T:p.data().tambahan,B:p.data().berkas})}
+   if(p.exists){rev=p.data().rev;s=merge(s,{F:f.docs.map(d=>d.data()),K:k.docs.map(d=>[d.id,d.data().teks]),fokus:p.data().fokus,T:p.data().tambahan,P:p.data().proyek,B:p.data().berkas})}
    if(g.exists)gitRev=g.data().rev;
-  }else{let o=null;try{o=JSON.parse(localStorage.getItem(LS))}catch{}if(o)s=merge(s,{F:Object.values(o.F),K:Object.entries(o.K),fokus:o.fokus,T:o.T,B:o.B})}
+  }else{let o=null;try{o=JSON.parse(localStorage.getItem(LS))}catch{}if(o)s=merge(s,{F:Object.values(o.F),K:Object.entries(o.K),fokus:o.fokus,T:o.T,P:o.P,B:o.B})}
   const touched=dirty();saved=s;if(!touched){D=copy(s);pf=D.fokus}ready=true;use(false);
  }catch(e){note='Pengaturan tersimpan tidak bisa dibaca. Muat ulang halaman untuk mencoba lagi.'}
  fill()}
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>dirty()?{D,ag,open:dlg.open}:{});
-hot?.ready?.(d=>{if(d?.D?.F){D=d.D;ag=d.ag|0;fill();if(d.open&&!dlg.open)dlg.showModal()}});
+hot?.snapshot?.(()=>dirty()?{D,pk,open:dlg.open}:{});
+hot?.ready?.(d=>{if(d?.D?.P){D=d.D;pk=d.pk||'';fill();if(d.open&&!dlg.open)dlg.showModal()}});
 use(false);fill();const siap=load();
 
 /* ---------- data asli dari Apps Script ---------- */
@@ -555,16 +629,16 @@ const LK='kantor-koneksi',URLOK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-
 let kon=null,seenLog=0,timer=0;
 // Isi dikirim sebagai teks biasa supaya browser tidak meminta izin CORS yang tidak didukung Apps Script.
 async function api(isi,k=kon){const r=await fetch(k.url,{method:'POST',body:JSON.stringify({...isi,kode:k.kode}),signal:AbortSignal.timeout(60000)});return r.json()}
-const LANGKAH=[['nyata','Google Sheets','Pasang Apps Script dan siapkan 5 tab.'],['claude','Claude','Isi API key supaya AG-01 sampai AG-04 bisa berpikir.'],['telegram','Telegram','Terima permintaan persetujuan dan laporan harian.'],['nyala','Jadwal kerja','Nyalakan putaran kerja tiap 10 menit.']];
+const LANGKAH=[['nyata','Google Sheets','Pasang Apps Script dan siapkan 5 tab.'],['claude','Claude','Isi API key supaya karyawan bisa berpikir.'],['telegram','Telegram','Terima permintaan persetujuan dan laporan harian.'],['nyala','Jadwal kerja','Nyalakan putaran kerja tiap 10 menit.']];
 const steps=()=>{$('steps').innerHTML=LANGKAH.map(([k,n,t])=>{const ok=live&&(k==='nyata'||live[k]);return `<li><b class="${ok?'ok':''}">${ok?'Terhubung':live?'Belum':'Belum diketahui'}</b><span><b>${n}</b><br>${t}</span></li>`}).join('')};
 function terima(o){
  const baru=!live;live=o;const L=o.tab.SYSTEM_LOG;
- if(baru){reset();cap='Terhubung ke data asli. Agen bergerak saat ada pekerjaan baru.'}
+ if(baru){reset();cap='Terhubung ke data asli. Karyawan bergerak saat ada pekerjaan baru.'}
  // Saat pertama terhubung, putar ulang beberapa catatan terakhir supaya terlihat apa yang baru terjadi.
  for(const l of baru?L.slice(-6):L.filter(l=>l._baris>seenLog)){const a=AG().find(a=>id(no(a))===l.agent_id);if(a){a.ev.push(l);if(a.ev.length>4)a.ev.shift()}}
  seenLog=L.length?L[L.length-1]._baris:0;
  Object.assign(count,{ok:o.jumlah.lolos,no:o.jumlah.ditolak,rep:o.jumlah.tayang});
- if(!busy&&!dirty()){const s=merge(base(),o.pengaturan);if(!same(s,saved)){saved=s;D=copy(s);pf=D.fokus;use(false);fill()}}
+ if(!busy&&!dirty()){const s=merge(base(),o.pengaturan);if(!same(s,saved)){saved=s;D=copy(s);pf=D.fokus;use(false,!baru);fill()}}
  $('tag').textContent=o.nyala?'Data asli, '+o.waktu.slice(11)+' WIB':'Data asli, kantor belum dinyalakan';$('tag').className='tag asli';
  $('mode').textContent='Gerakan mengikuti catatan kerja agen yang asli.';$('hub').textContent='Data asli terhubung';steps();panel();hud()}
 async function segar(){clearTimeout(timer);if(!kon)return;const k=kon;

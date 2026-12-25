@@ -7,7 +7,7 @@ Butuh komputer dan satu akun Google.
 3. Hapus semua isi `Code.gs` di sana, tempel seluruh isi [Code.gs](Code.gs), lalu simpan (Ctrl+S).
 4. Muat ulang halaman Sheets. Menu **Kantor AI** muncul di sebelah menu Bantuan.
 5. Klik **Kantor AI > 1. Siapkan kantor**. Google meminta izin satu kali. Bila muncul peringatan aplikasi belum diverifikasi, pilih **Lanjutan**, lalu buka proyek ini. Peringatan itu muncul karena skripnya milikmu sendiri. Bila 5 tab belum muncul setelah memberi izin, klik menu itu sekali lagi.
-6. Sesuaikan jam kerja dan kuota di tab `OFFICE_CONFIG`. Angka awalnya hanya usulan.
+6. Sesuaikan kuota di tab `OFFICE_CONFIG`. Angka awalnya hanya usulan. Jam kerja dan karyawan diatur di dasbor karyawan di halaman GitHub.
 7. **Claude:** isi saldo dan buat API key di [platform.claude.com](https://platform.claude.com), lalu tempel di **Kantor AI > 2. Hubungkan Claude**. Ini terpisah dari langganan claude.ai.
 8. **Telegram:** buat bot lewat [@BotFather](https://t.me/BotFather) dengan perintah `/newbot`, kirim "halo" ke bot barumu, lalu tempel tokennya di **Kantor AI > 3. Hubungkan Telegram**.
 9. Klik **Kantor AI > 4. Nyalakan kantor**. Agen bekerja tiap 10 menit di dalam jam kerja, dan laporan AG-08 dikirim sekitar pukul 20.00 WIB.
@@ -23,7 +23,7 @@ Bila `Code.gs` di GitHub berubah, tempel ulang isinya, lalu buka **Terapkan > Ke
 
 ## Biaya Claude
 
-AG-01 sampai AG-04 memakai model `claude-opus-5-6` lewat Message Batches, yang harganya setengah dari harga biasa. Jawaban biasanya datang pada putaran berikutnya, dan paling lama 24 jam. Permintaan dibatasi 10 kali per hari untuk semua agen (`MAKS_PANGGILAN_AI` di `Code.gs`). Tiap agen tambahan memakai paling banyak 1 permintaan per hari (`MAKS_PANGGILAN_TAMBAHAN`). Atur juga batas belanja di Console. Data yang dikirim ke model ini disimpan Anthropic selama 30 hari.
+AG-01 sampai AG-04 memakai model `claude-opus-5-6` lewat Message Batches, yang harganya setengah dari harga biasa. Jawaban biasanya datang pada putaran berikutnya, dan paling lama 24 jam. Permintaan AG-01 sampai AG-04 dibatasi 10 kali per hari (`MAKS_PANGGILAN_AI` di `Code.gs`). Tiap karyawan rekrutan menambah paling banyak 1 permintaan per hari (`MAKS_PANGGILAN_TAMBAHAN`). Dasbor karyawan menunjukkan jumlahnya untuk timmu. Bila karyawan diberhentikan, permintaannya yang masih berjalan dibatalkan. Atur juga batas belanja di Console. Data yang dikirim ke model ini disimpan Anthropic selama 30 hari.
 
 ## Yang kamu kerjakan di Sheets
 

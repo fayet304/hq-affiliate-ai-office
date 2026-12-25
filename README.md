@@ -1,12 +1,12 @@
 # HQ - Affiliate AI Office
 
-Kantor AI untuk afiliasi dengan 8 agen. Arsitektur: GitHub (skill agen), Google Sheets + Apps Script (data dan proses), dan Telegram (ruang kontrol).
+Kantor AI untuk afiliasi, dengan 8 agen bawaan dan tim yang bisa kamu rekrut sendiri. Arsitektur: GitHub (skill agen), Google Sheets + Apps Script (data dan proses), dan Telegram (ruang kontrol).
 
 **[Buka kantor 3D](https://fayet304.github.io/hq-affiliate-ai-office/)**
 
 Halaman itu menampilkan simulasi sampai kamu menghubungkannya ke Google Sheets milikmu. Ikuti [panduan pasang](apps-script/README.md) untuk menyalakan agen yang asli.
 
-## 8 agen
+## 8 agen bawaan
 
 | ID | Nama | Tugas | Skill |
 | :--- | :--- | :--- | :--- |
@@ -25,27 +25,33 @@ Halaman itu menampilkan simulasi sampai kamu menghubungkannya ke Google Sheets m
 
 Tombol **Nyalakan suara** membuat para agen berbicara dalam bahasa Indonesia dengan suara bawaan browser, tanpa biaya. Teksnya juga tampil di **Percakapan terakhir**.
 
-## Menu Pengaturan
+## Dasbor karyawan
 
-Tombol **Pengaturan** di halaman kantor berisi lima bagian:
+Tombol **Dasbor karyawan** di halaman kantor berisi lima bagian:
 
-1. **Fokus perusahaan atau tim.** Fokus perusahaan berlaku untuk semua agen. Fokus tim hanya berlaku untuk anggota yang kamu pilih, dan mengalahkan fokus perusahaan untuk mereka.
-2. **Nama fokus.**
-3. **Tujuan.**
-4. **Agen.** Ubah arahan dan skill, atau tambah paling banyak 4 agen baru dengan nama, jabatan, dan skill. Agen baru mendapat meja di kantor. Setelah terhubung ke Google Sheets, Claude mengerjakan skill-nya sekali sehari.
-5. **Peletakan file kerja.** Folder Google Drive untuk konten `READY`, laporan harian, dan hasil agen tambahan. Bila kosong, folder `HQ - File kerja` dibuat otomatis.
+1. **Nama proyek.** Satu proyek utama untuk semua karyawan, ditambah proyek lain dengan tim pilihan.
+2. **Karyawan.** Rekrut dengan nama, role, tugas, dan skill, atau berhentikan siapa pun, termasuk 8 agen bawaan. Paling banyak 30 karyawan aktif. Karyawan baru masuk lewat pintu dan mendapat meja, dan yang berhenti pulang. Skill dan hasil kerja yang berhenti tetap tersimpan, jadi ia bisa direkrut lagi.
+3. **Jam kerja.** Satu jam untuk seluruh tim, dan jam khusus untuk karyawan tertentu.
+4. **Tujuan tim dibentuk.**
+5. **Tempat file.** Tiga folder Google Drive, dibuat otomatis di `HQ - File kerja` bila tidak diisi:
 
-AG-05 sampai AG-08 bekerja dengan aturan tetap di Apps Script, jadi arahan dan skill di menu belum mengubah cara kerja mereka.
+| Folder | Isi |
+| :--- | :--- |
+| `1. File mentah` | Bahan darimu. Karyawan rekrutan membaca 5 file terbaru berupa teks, CSV, Google Docs, atau Google Sheets. Gambar, video, dan PDF hanya terbaca namanya. |
+| `2. Sedang dikerjakan` | Draf konten dan catatan tugas yang belum selesai. Dokumen konten mengikuti isi Sheets, jadi ubah drafnya di Sheets. |
+| `3. Sudah jadi` | Konten yang linknya lolos, laporan harian, dan hasil karyawan rekrutan. |
 
-## Fokus perusahaan
+Setelah terhubung ke Google Sheets, tiap karyawan rekrutan mengerjakan tugasnya sekali sehari lewat Claude dan bisa melanjutkan hasil rekannya di folder `3. Sudah jadi`. AG-05 sampai AG-08 bekerja dengan aturan tetap di Apps Script, jadi mengubah skill mereka belum mengubah cara kerjanya.
 
-Skill yang dipakai agen terdiri dari dua bagian: `agents/AG-XX-<nama>/SKILL.md` sebagai dasar, ditambah `arahan` agen itu di fokus yang sedang aktif.
+## Proyek (fokus)
+
+Skill yang dipakai agen terdiri dari dua bagian: `agents/AG-XX-<nama>/SKILL.md` sebagai dasar, ditambah `arahan` agen itu di proyek yang sedang aktif. Di repo, proyek disebut fokus.
 
 - `fokus/aktif.json`: fokus yang sedang dipakai, sekarang `afiliasi`.
 - `fokus/afiliasi.json`: fokus awal, tanpa arahan tambahan.
 - `fokus/konten-video.json`: usulan arahan untuk konten video, belum dipakai.
 
-Agen membaca skill dan fokus dari repo ini. Bila halaman kantor sudah terhubung, menu **Pengaturan** menyimpan perubahan di Apps Script dan mengalahkan isi repo untuk agen itu. File di repo tidak berubah.
+Agen membaca skill dan fokus dari repo ini. Bila halaman kantor sudah terhubung, **Dasbor karyawan** menyimpan perubahan di Apps Script dan mengalahkan isi repo untuk agen itu. File di repo tidak berubah.
 
 Setelah file di `agents/` atau `fokus/` berubah di `main`, GitHub Actions menyusun ulang `kantor/data.js`.
 

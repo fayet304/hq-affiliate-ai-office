@@ -50,16 +50,25 @@ function kantor(waktu = '2026-12-25T03:00:00Z', luar = null) { // 10:00 WIB
     everyDays: () => t, atHour: () => t, inTimezone: () => t, create: () => triggers.push(t) }; return t; };
   // Google Drive tiruan: folder berisi folder dan dokumen.
   const drive = { folder: {}, doc: {}, tutup: false };
+  const berkas = (i) => {
+    const d = drive.doc[i];
+    if (!d || drive.tutup) throw new Error('No item');
+    const f = { getId: () => i, getName: () => d.nama, getMimeType: () => d.mime ?? 'application/vnd.google-apps.document', getSize: () => (d.isi ?? '').length,
+      getLastUpdated: () => new Date(d.t), getBlob: () => ({ getDataAsString: () => d.isi }), setTrashed: (x) => { d.buang = x; },
+      setName(n) { d.nama = n; return f; }, moveTo(x) { d.di = x; return f; } };
+    return f;
+  };
+  const dokumen = (id) => { const d = drive.doc[id]; if (!d || d.buang || drive.tutup) throw new Error('No item');
+    return { getId: () => id, getUrl: () => 'https://docs.google.com/document/d/' + id, getBody: () => ({ setText: (t) => { d.isi = t; d.t = jam.t; }, getText: () => d.isi }), saveAndClose() {} }; };
   const buatFolder = (nama, induk = null, id = 'folder-otomatis-' + String(Object.keys(drive.folder).length).padStart(8, '0')) => {
-    const f = { getId: () => id, getName: () => nama, induk, createFolder: (n) => buatFolder(n, id),
-      getFoldersByName(n) { const a = Object.values(drive.folder).filter((x) => x.induk === id && x.getName() === n); return { hasNext: () => a.length > 0, next: () => a.shift() }; } };
+    const f = { getId: () => id, getName: () => nama, induk, getFiles() { const a = Object.entries(drive.doc).filter(([, d]) => d.di === f && !d.buang).map(([i]) => berkas(i)); return { hasNext: () => a.length > 0, next: () => a.shift() }; }, createFolder: (n) => buatFolder(n, id),
+      };
     return (drive.folder[id] = f);
   };
   const ctx = vm.createContext({
     DriveApp: { createFolder: (n) => buatFolder(n), getFolderById(i) { if (drive.tutup || !drive.folder[i]) throw new Error('No item'); return drive.folder[i]; },
-      getFileById: (i) => ({ moveTo(f) { drive.doc[i].di = f; } }) },
-    DocumentApp: { create(nama) { const id = 'doc' + Object.keys(drive.doc).length; const d = (drive.doc[id] = { nama });
-      return { getId: () => id, getUrl: () => 'https://docs.google.com/document/d/' + id, getBody: () => ({ setText: (t) => { d.isi = t; } }), saveAndClose() {} }; } },
+      getFileById: berkas },
+    DocumentApp: { openById: dokumen, create(nama) { const id = 'doc' + Object.keys(drive.doc).length; drive.doc[id] = { nama, t: jam.t }; return dokumen(id); } },
     Date: Tanggal,
     SpreadsheetApp: { getActiveSpreadsheet: () => ss, newDataValidation: () => validasi, flush() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null,
@@ -276,7 +285,7 @@ const json = (kode, isi) => ({ kode, isi: JSON.stringify(isi) });
 
 /** Dunia luar tiruan: GitHub, Claude Batches, dan Telegram. */
 function dunia() {
-  const w = { permintaan: [], jawab: {}, batch: {}, stop: 'end_turn', kirim: [], edit: [], update: [], tgGagal: false };
+  const w = { batal: [], permintaan: [], jawab: {}, batch: {}, stop: 'end_turn', kirim: [], edit: [], update: [], tgGagal: false };
   w.fetch = (u, o) => {
     if (u.startsWith('https://raw.githubusercontent.com/')) return { kode: 200, isi: DATA_JS };
     if (u === 'https://api.anthropic.com/v1/messages/batches') {
@@ -288,6 +297,7 @@ function dunia() {
       w.batch[id] = custom_id;
       return json(200, { id });
     }
+    if (u.endsWith('/cancel')) { w.batal.push(u); return json(200, {}); }
     const m = /batches\/(\w+)(\/results)?$/.exec(u);
     if (m && !m[2]) return json(200, { processing_status: w.jalan ? 'in_progress' : 'ended' });
     if (m) {
@@ -349,7 +359,10 @@ test('kantor menyala: riset sampai POSTED dengan Claude dan Telegram', () => {
   assert.deepEqual(k.baris('CONTENT_QUEUE').map((c) => c.status), ['POSTED', 'READY']);
   assert.match(k.w.edit.at(-1).text, /^Tidak diubah, status sekarang READY/);
   assert.equal(k.w.kirim.filter((m) => /^Siap diposting/.test(m.text)).length, 2);
-  assert.deepEqual(Object.values(k.drive.doc).map((d) => d.di.getName()), ['AG-03 Copywriter', 'AG-03 Copywriter']);
+  const dok = Object.values(k.drive.doc);
+  assert.deepEqual(dok.map((d) => d.di.getName()), ['3. Sudah jadi', '3. Sudah jadi']); // satu dokumen per konten, dipindah
+  assert.match(dok[1].isi, /^Lampu lipat\?\n\nLink afiliasi: https:\/\/s\.shopee[\s\S]*AG-04: Meja/);
+  assert.ok(!/TG-|FILE/.test(dok[1].isi));
   assert.ok(!k.baris('SYSTEM_LOG').some((l) => l.level === 'ERROR'), JSON.stringify(k.baris('SYSTEM_LOG')));
 });
 
@@ -359,7 +372,7 @@ test('permintaan Claude memuat skill, fokus, pencarian, dan skema', () => {
   const p = k.w.permintaan[0].params;
   assert.equal(p.model, 'claude-opus-5-6');
   assert.match(p.system, /# AG-01 Scout/);
-  assert.match(p.system, /Fokus perusahaan: Afiliasi/);
+  assert.match(p.system, /Proyek: Afiliasi/);
   assert.equal(p.tools[0].type, 'web_search_20260318');
   assert.equal(p.output_config.format.schema.additionalProperties, false);
   assert.ok(!('temperature' in p) && !('tool_choice' in p));
@@ -406,38 +419,114 @@ test('halaman GitHub membaca data dan mengganti fokus agen asli', () => {
   assert.equal(minta({ agent_id: 'AG-01', aksi: 'tulis', items: [kandidat(1)] }).tab.PRODUCTS.length, 0);
   assert.equal(minta({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'konten-video', F: [], K: [['AG-01', 'Skill uji']] } }).ok, true);
   k.putar();
-  assert.match(k.w.permintaan[0].params.system, /^Skill uji[\s\S]*Fokus perusahaan: Konten video[\s\S]*video pendek/);
+  assert.match(k.w.permintaan[0].params.system, /^Skill uji[\s\S]*Proyek: Konten video[\s\S]*video pendek/);
   assert.equal(minta({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [], K: [] } }).ok, true);
   assert.equal(k.props['SKILL:AG-01'], undefined);
   assert.equal(minta({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'x', F: [{ id: '../x' }], K: [] } }).ok, false);
 });
 
-const riset = { id: 'AG-09', nama: 'Rani', jabatan: 'Analis tren', skill: 'Tulis ringkasan tren mingguan.' };
+const riset = { id: 'AG-09', nama: 'Rani', jabatan: 'Analis tren', tugas: 'Cari tren.', skill: 'Tulis ringkasan tren mingguan.' };
+const P0 = { jam: ['08:00', '21:00'], berhenti: [], khusus: {} };
 const halaman = (k) => (x) => JSON.parse(k.ctx.doPost({ postData: { contents: JSON.stringify({ kode: k.props.KUNCI_HALAMAN, ...x }) } }));
+const atur = (k) => (p) => halaman(k)({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [], K: [], T: [riset], P: P0, B: {}, ...p } });
+const folderDoc = (k, nama) => Object.values(k.drive.doc).filter((d) => !d.buang && d.di?.getName() === nama);
+const cfg = (k, id) => k.baris('OFFICE_CONFIG').find((a) => a.agent_id === id);
 
-test('agen tambahan bekerja sekali sehari dan menyimpan file ke folder pilihan', () => {
+test('karyawan rekrutan membaca file mentah dan menaruh hasil di folder jadi', () => {
   const k = menyala();
   k.w.jawab['AG-01'] = () => [];
   k.w.jawab['AG-09'] = () => [{ judul: 'Tren minggu ini', isi: 'Lampu lipat naik.' }];
-  const simpan = (p) => halaman(k)({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [], K: [], T: [riset], B: { folder: '', susun: 'agen' }, ...p } });
-  k.buatFolder('Kerjaan', null, 'FolderPilihanKu_1234567890');
-  const r = simpan({ B: { folder: 'https://drive.google.com/drive/folders/FolderPilihanKu_1234567890?usp=sharing', susun: 'agen' } });
-  assert.deepEqual(r, { ok: true, folder: 'Kerjaan' });
-  assert.equal(k.baris('OFFICE_CONFIG').at(-1).agent_id, 'AG-09');
-  k.putar(8);
-  assert.equal(k.w.permintaan.filter((p) => p.agen === 'AG-09').length, 1);
-  assert.match(k.w.permintaan.find((p) => p.agen === 'AG-09').params.system, /^# AG-09 Rani \(Analis tren\)\n\nTulis ringkasan tren/);
-  const [d] = Object.values(k.drive.doc);
-  assert.deepEqual([d.nama, d.isi, d.di.getName(), d.di.induk], ['2026-12-25 Tren minggu ini', 'Lampu lipat naik.', 'AG-09 Rani', 'FolderPilihanKu_1234567890']);
-  assert.ok(k.baris('SYSTEM_LOG').some((l) => /File kerja disimpan: Tren minggu ini https/.test(l.pesan)));
+  k.buatFolder('Bahan', null, 'FolderPilihanKu_1234567890');
+  const r = atur(k)({ B: { mentah: 'https://drive.google.com/drive/folders/FolderPilihanKu_1234567890?usp=sharing' } });
+  assert.equal(r.folder.mentah, 'https://drive.google.com/drive/folders/FolderPilihanKu_1234567890');
+  const di = k.drive.folder.FolderPilihanKu_1234567890;
+  k.drive.doc.bahan = { nama: 'catatan.txt', isi: 'Ide: lampu', mime: 'text/plain', di, t: 1 };
+  k.drive.doc.foto = { nama: 'foto.jpg', isi: 'xx', mime: 'image/jpeg', di, t: 2 };
+  k.w.jalan = true;
+  k.putar(2);
+  const [kerja] = folderDoc(k, '2. Sedang dikerjakan');
+  assert.match(kerja.isi, /Rani \(Analis tren\)[\s\S]*Cari tren\.[\s\S]*foto\.jpg\ncatatan\.txt/);
+  k.w.jalan = false;
+  k.putar(6);
+  const minta = k.w.permintaan.filter((p) => p.agen === 'AG-09');
+  assert.equal(minta.length, 1);
+  assert.match(minta[0].params.system, /^# AG-09 Rani \(Analis tren\)\n\n## Tugas\nCari tren\.\n\n## Skill\nTulis ringkasan tren/);
+  assert.match(minta[0].params.messages[0].content, /"isi":"Ide: lampu"/);
+  assert.match(minta[0].params.messages[0].content, /foto\.jpg","isi":"\(isinya tidak bisa dibaca/);
+  assert.equal(folderDoc(k, '2. Sedang dikerjakan').length, 0);
+  assert.deepEqual(folderDoc(k, '3. Sudah jadi').map((d) => [d.nama, d.isi]), [['2026-12-25 Rani - Tren minggu ini', 'Lampu lipat naik.']]);
+  assert.ok(!k.drive.doc.bahan.buang && k.drive.doc.bahan.di === di); // file mentahmu tidak disentuh
   assert.equal(halaman(k)({ aksi: 'kantor' }).pengaturan.T[0].nama, 'Rani');
 
-  assert.match(simpan({ B: { folder: 'bukan folder', susun: 'agen' } }).error, /tidak dikenali/);
-  assert.match(simpan({ B: { folder: 'x'.repeat(30), susun: 'agen' } }).error, /tidak bisa dibuka/);
-  assert.match(simpan({ T: [{ ...riset, skill: ' ' }] }).error, /skill AG-09 kosong/);
-  assert.match(simpan({ T: [{ ...riset, id: 'AG-01' }] }).error, /tidak sah/);
-  assert.equal(simpan({ T: [] }).ok, true);
+  assert.match(atur(k)({ B: { jadi: 'bukan folder' } }).error, /tidak dikenali/);
+  assert.match(atur(k)({ B: { jadi: 'x'.repeat(30) } }).error, /tidak bisa dibuka/);
+  assert.match(atur(k)({ B: { jadi: 'FolderPilihanKu_1234567890', proses: 'FolderPilihanKu_1234567890' } }).error, /berbeda/);
+  assert.match(atur(k)({ T: [{ ...riset, skill: ' ' }] }).error, /skill AG-09 kosong/);
+  assert.match(atur(k)({ T: [{ ...riset, id: 'AG-01' }] }).error, /tidak sah/);
+  assert.equal(atur(k)({ T: [] }).ok, true);
   assert.equal(k.baris('OFFICE_CONFIG').length, 8);
+});
+
+test('karyawan yang berhenti tidak bekerja, dan bisa direkrut lagi tanpa kehilangan skill', () => {
+  const k = menyala();
+  k.w.jawab['AG-01'] = () => [];
+  k.w.jalan = true;
+  atur(k)({});
+  k.putar();
+  assert.deepEqual(k.w.permintaan.map((p) => p.agen), ['AG-01', 'AG-09']);
+  assert.equal(atur(k)({ P: { ...P0, berhenti: ['AG-01', 'AG-08', 'AG-09'] } }).ok, true);
+  k.putar(3);
+  assert.equal(k.w.batal.length, 2); // permintaan yang berjalan dibatalkan
+  assert.equal(folderDoc(k, '2. Sedang dikerjakan').length, 0);
+  assert.equal(k.w.permintaan.length, 2);
+  assert.equal(k.ctx.jalankanAG08().ok, false);
+  assert.ok(!k.baris('SYSTEM_LOG').some((l) => /diberhentikan/.test(l.pesan)));
+  assert.equal(k.kirim('AG-01', kandidat(1)).ok, false);
+  const o = halaman(k)({ aksi: 'kantor' });
+  assert.deepEqual(o.pengaturan.P.berhenti, ['AG-01', 'AG-08', 'AG-09']);
+  assert.equal(o.pengaturan.T[0].skill, riset.skill);
+  k.set('OFFICE_CONFIG', 1, 'status', 'PAUSED');
+  assert.equal(atur(k)({}).ok, true);
+  assert.deepEqual(['AG-01', 'AG-02', 'AG-09'].map((a) => cfg(k, a).status), ['ACTIVE', 'PAUSED', 'ACTIVE']);
+  k.jam.t += 86400e3;
+  k.putar();
+  assert.equal(k.w.permintaan.at(-1).agen, 'AG-09');
+  const semua = k.baris('OFFICE_CONFIG').map((a) => a.agent_id);
+  assert.match(atur(k)({ P: { ...P0, berhenti: semua } }).error, /paling sedikit 1/);
+});
+
+test('jam kerja tim, jam khusus, dan tim lebih dari 12 orang', () => {
+  const k = menyala('2026-12-25T00:30:00Z'); // 07:30 WIB
+  const T = Array.from({ length: 22 }, (_, i) => ({ ...riset, id: 'AG-' + String(i + 9).padStart(2, '0'), nama: 'K' + i }));
+  for (const t of T) k.w.jawab[t.id] = () => [];
+  k.w.jawab['AG-01'] = () => [];
+  assert.equal(atur(k)({ T, P: { jam: ['09:00', '17:00'], berhenti: [], khusus: { 'AG-10': ['07:00', '12:00'] } } }).ok, true);
+  assert.deepEqual(['AG-01', 'AG-10', 'AG-30', 'AG-08'].map((a) => cfg(k, a).jam_mulai), ['09:00', '07:00', '09:00', '']);
+  k.putar();
+  assert.deepEqual(k.w.permintaan.map((p) => p.agen), ['AG-10']);
+  k.jam.t += 2 * 3600e3;
+  k.putar();
+  assert.equal(k.w.permintaan.length, 23); // AG-01 dan 22 rekrutan
+  k.set('OFFICE_CONFIG', 0, 'jam_mulai', '6:00'); // diubah langsung di Sheets
+  const { P } = halaman(k)({ aksi: 'kantor' }).pengaturan;
+  assert.deepEqual(P, { jam: ['09:00', '17:00'], berhenti: [], khusus: { 'AG-01': ['06:00', '17:00'], 'AG-10': ['07:00', '12:00'] } });
+  assert.match(atur(k)({ T: [...T, { ...riset, id: 'AG-31' }] }).error, /paling banyak 30/);
+  assert.match(atur(k)({ P: { ...P0, jam: ['21:00', '08:00'] } }).error, /jam mulai harus lebih awal/);
+});
+
+test('tanpa AG-04 draf langsung dijadwalkan, dan konten yang ditolak tidak tertinggal di folder kerja', () => {
+  const k = menyala('2026-12-25T01:00:00Z');
+  k.set('OFFICE_CONFIG', 0, 'kuota_harian', 1);
+  atur(k)({ T: [], P: { ...P0, berhenti: ['AG-04'] } });
+  k.putar(8);
+  assert.ok(k.baris('CONTENT_QUEUE').every((c) => /^2026/.test(c.jadwal_tayang)));
+  assert.equal(folderDoc(k, '2. Sedang dikerjakan').length, 2);
+  const jumlah = Object.keys(k.drive.doc).length;
+  k.putar(2);
+  assert.equal(Object.keys(k.drive.doc).length, jumlah);
+  k.tekan('tolak|' + C(1));
+  k.putar();
+  assert.equal(folderDoc(k, '2. Sedang dikerjakan').length, 1);
 });
 
 test('fokus tim hanya berlaku untuk anggotanya', () => {
@@ -447,15 +536,14 @@ test('fokus tim hanya berlaku untuk anggotanya', () => {
   assert.match(halaman(k)(p(['AG-01'], ['AG-01'])).error, /dua tim/);
   assert.equal(halaman(k)(p(['AG-01'])).ok, true);
   k.putar(3);
-  assert.match(k.w.permintaan[0].params.system, /Fokus perusahaan: Konten video/);
-  assert.match(k.w.permintaan[1].params.system, /Fokus perusahaan: Afiliasi/);
+  assert.match(k.w.permintaan[0].params.system, /Proyek: Konten video/);
+  assert.match(k.w.permintaan[1].params.system, /Proyek: Afiliasi/);
 });
 
 test('Drive yang tertutup tidak menghabiskan Claude dan tidak menghentikan laporan', () => {
   const k = menyala();
   k.w.jawab['AG-01'] = () => [];
   halaman(k)({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [], K: [], T: [riset] } });
-  k.props.FOLDER_OTOMATIS = 'hilang';
   k.drive.tutup = true;
   k.putar(4);
   assert.equal(k.w.permintaan.filter((p) => p.agen === 'AG-09').length, 0);
