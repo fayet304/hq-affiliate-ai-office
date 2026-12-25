@@ -6,28 +6,39 @@ Butuh komputer dan satu akun Google.
 2. Buka menu **Ekstensi > Apps Script**.
 3. Hapus semua isi `Code.gs` di sana, tempel seluruh isi [Code.gs](Code.gs), lalu simpan (Ctrl+S).
 4. Muat ulang halaman Sheets. Menu **Kantor AI** muncul di sebelah menu Bantuan.
-5. Klik **Kantor AI > 1. Siapkan kantor**. Google meminta izin satu kali. Bila muncul peringatan aplikasi belum diverifikasi, pilih **Lanjutan**, lalu buka proyek ini. Peringatan itu muncul karena skripnya milikmu sendiri. Bila kantornya belum terisi setelah memberi izin, klik menu itu sekali lagi.
-6. Pastikan 5 tab muncul, `OFFICE_CONFIG` berisi 8 agen, dan `SYSTEM_LOG` memuat "Kantor siap".
-7. Sesuaikan jam kerja dan kuota di `OFFICE_CONFIG`. Angka awalnya hanya usulan.
-8. Klik **Kantor AI > 2. Pasang jadwal otomatis**. AG-05 dan AG-06 berjalan tiap jam, dan AG-08 sekitar pukul 20.00 WIB.
+5. Klik **Kantor AI > 1. Siapkan kantor**. Google meminta izin satu kali. Bila muncul peringatan aplikasi belum diverifikasi, pilih **Lanjutan**, lalu buka proyek ini. Peringatan itu muncul karena skripnya milikmu sendiri. Bila 5 tab belum muncul setelah memberi izin, klik menu itu sekali lagi.
+6. Sesuaikan jam kerja dan kuota di tab `OFFICE_CONFIG`. Angka awalnya hanya usulan.
+7. **Claude:** isi saldo dan buat API key di [platform.claude.com](https://platform.claude.com), lalu tempel di **Kantor AI > 2. Hubungkan Claude**. Ini terpisah dari langganan claude.ai.
+8. **Telegram:** buat bot lewat [@BotFather](https://t.me/BotFather) dengan perintah `/newbot`, kirim "halo" ke bot barumu, lalu tempel tokennya di **Kantor AI > 3. Hubungkan Telegram**.
+9. Klik **Kantor AI > 4. Nyalakan kantor**. Agen bekerja tiap 10 menit di dalam jam kerja, dan laporan AG-08 dikirim sekitar pukul 20.00 WIB.
+10. **Halaman GitHub:** di editor Apps Script, klik **Terapkan > Deployment baru > Aplikasi web**. Pilih jalankan sebagai **Saya** dan akses **Siapa saja**. Salin URL-nya, tempel di **Kantor AI > 5. Hubungkan halaman GitHub**, lalu buka tautan yang muncul.
+
+Akses "Siapa saja" diperlukan supaya halaman bisa mengambil data. Tanpa kode rahasia, permintaan ditolak.
 
 Tab kosong bawaan (`Sheet1`) boleh dihapus. Jangan mengubah judul kolom, karena skrip membaca kolom menurut urutannya.
 
-`WEBHOOK_SECRET` dibuat otomatis di **Setelan project > Properti skrip**. Jangan membagikannya. Belum perlu melakukan **Deploy** sampai otak AI untuk AG-01 sampai AG-04 dipilih.
+Semua kunci dan kode ada di **Setelan project > Properti skrip**. Jangan membagikannya atau menulisnya di Sheets maupun GitHub.
+
+Bila `Code.gs` di GitHub berubah, tempel ulang isinya, lalu buka **Terapkan > Kelola deployment**, edit, dan pilih **Versi baru**.
+
+## Biaya Claude
+
+AG-01 sampai AG-04 memakai model `claude-opus-5-6` lewat Message Batches, yang harganya setengah dari harga biasa. Jawaban biasanya datang pada putaran berikutnya, dan paling lama 24 jam. Permintaan dibatasi 10 kali per hari untuk semua agen (`MAKS_PANGGILAN_AI` di `Code.gs`). Atur juga batas belanja di Console. Data yang dikirim ke model ini disimpan Anthropic selama 30 hari.
 
 ## Yang kamu kerjakan di Sheets
 
 | Kapan | Tab | Lakukan |
 | :--- | :--- | :--- |
 | Produk berstatus `APPROVED_FOR_CONTENT` | `PRODUCTS` | Ganti `PENDING_LINK` dengan link affiliate asli |
-| Konten `DRAFT` sudah punya `jadwal_tayang` | `CONTENT_QUEUE` | Ubah `status` ke `APPROVED` atau `REJECTED` (nanti lewat Telegram) |
+| Konten `DRAFT` sudah punya `jadwal_tayang` | `CONTENT_QUEUE` | Tekan Setuju atau Tolak di Telegram, atau ubah `status` ke `APPROVED` atau `REJECTED` |
 | Konten berstatus `BROKEN_LINK` | `PRODUCTS`, `CONTENT_QUEUE` | Perbaiki link, lalu ubah `status` ke `APPROVED` lagi |
 | Catatan AG-06 meminta cek manual | `CONTENT_QUEUE` | Buka link itu. Bila benar, ubah `status` ke `READY`, dan AG-06 mengisi link ke draf pada putaran berikutnya |
-| Konten `READY` tanpa `{{LINK}}` di draf | `CONTENT_QUEUE` | Posting sesuai jadwal, lalu ubah `status` ke `POSTED` |
+| Konten `READY` tanpa `{{LINK}}` di draf | `CONTENT_QUEUE` | Posting sesuai jadwal, lalu tekan Sudah diposting di Telegram atau ubah `status` ke `POSTED` |
+| Ada laporan komisi baru | menu Kantor AI | Klik **Impor laporan afiliasi (AG-07)** dan tempel tabelnya |
 
-## Format webhook
+## Webhook untuk agen dari luar (opsional)
 
-Agen AI mengirim `POST` berisi JSON ke alamat web app:
+Kirim `POST` berisi JSON ke URL aplikasi web, dengan `WEBHOOK_SECRET`:
 
 ```json
 { "secret": "...", "agent_id": "AG-01", "aksi": "tulis", "items": [ { "...": "..." } ] }

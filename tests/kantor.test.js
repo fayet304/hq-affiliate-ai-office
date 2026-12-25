@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const KODE = fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8');
 
-function kantor(waktu = '2026-12-25T03:00:00Z') { // 10:00 WIB
+function kantor(waktu = '2026-12-25T03:00:00Z', luar = null) { // 10:00 WIB
   const sheets = {};
   const props = {};
   const jam = { t: Date.parse(waktu) };
@@ -45,17 +45,24 @@ function kantor(waktu = '2026-12-25T03:00:00Z') { // 10:00 WIB
   const ss = { setSpreadsheetTimeZone() {}, getSheetByName: (n) => sheets[n] || null,
     insertSheet: (n) => (sheets[n] = buatSheet()) };
   const validasi = { requireValueInList: () => validasi, setAllowInvalid: () => validasi, build: () => ({}) };
-  const pemicu = (fn) => { const t = { getHandlerFunction: () => fn, timeBased: () => t, everyHours: () => t,
+  const pemicu = (fn) => { const t = { getHandlerFunction: () => fn, timeBased: () => t, everyMinutes: () => t,
     everyDays: () => t, atHour: () => t, inTimezone: () => t, create: () => triggers.push(t) }; return t; };
   const ctx = vm.createContext({
     Date: Tanggal,
     SpreadsheetApp: { getActiveSpreadsheet: () => ss, newDataValidation: () => validasi, flush() {} },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v; } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null,
+      setProperty: (k, v) => { assert.equal(typeof v, 'string'); props[k] = v; }, deleteProperty: (k) => { delete props[k]; },
+      getProperties: () => ({ ...props }), setProperties: (o) => Object.assign(props, o) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ setMimeType: () => t }) },
     ScriptApp: { getProjectTriggers: () => [...triggers], newTrigger: pemicu, deleteTrigger: (t) => triggers.splice(triggers.indexOf(t), 1) },
-    UrlFetchApp: { fetch(u) { const r = http[u]; if (r instanceof Error) throw r; return { getResponseCode: () => r }; } },
+    UrlFetchApp: { fetch(u, o) {
+      const r = typeof http[u] === 'function' || !luar ? http[u] : http[u] ?? luar(u, o);
+      if (r instanceof Error) throw r;
+      return { getResponseCode: () => r?.kode ?? r, getContentText: () => r.isi };
+    } },
     Utilities: {
+      parseCsv: (t, p) => t.split('\n').map((b) => b.split(p)),
       getUuid: () => require('node:crypto').randomUUID(),
       formatDate(d, tz, pola) {
         assert.equal(tz, 'Asia/Jakarta');
@@ -99,8 +106,10 @@ test('siapkanKantor membuat 5 tab dan aman diulang', () => {
   assert.equal(k.baris('PRODUCTS').length, 1);
   assert.equal(k.props.WEBHOOK_SECRET, rahasia);
   assert.ok(!JSON.stringify(Object.values(k.sheets).map((s) => s.isi)).includes(rahasia));
-  k.ctx.pasangJadwalOtomatis(); k.ctx.pasangJadwalOtomatis();
-  assert.equal(k.triggers.length, 3);
+  k.ctx.nyalakanKantor(); k.ctx.nyalakanKantor();
+  assert.equal(k.triggers.length, 2);
+  k.ctx.matikanKantor();
+  assert.equal(k.triggers.length, 0);
 });
 
 test('kolom yang diubah pengguna tidak ditimpa', () => {
@@ -246,4 +255,164 @@ test('AG-07 memperbarui baris yang sama dan memberi WARN', () => {
   assert.ok(k.baris('SYSTEM_LOG').some((l) => /2 kali REJECTED/.test(l.pesan)));
   k.kirim('AG-07', rekap({ tanggal: '2026-12-25', klik: 500 }));
   assert.match(k.ctx.jalankanAG08().ringkasan, /Klik ag01_desk_01 melonjak: 500/);
+});
+
+// ---------------------------------------------- Claude, Telegram, dan halaman
+
+const DATA_JS = fs.readFileSync(path.join(__dirname, '../kantor/data.js'), 'utf8');
+const json = (kode, isi) => ({ kode, isi: JSON.stringify(isi) });
+
+/** Dunia luar tiruan: GitHub, Claude Batches, dan Telegram. */
+function dunia() {
+  const w = { permintaan: [], jawab: {}, batch: {}, stop: 'end_turn', kirim: [], edit: [], update: [], tgGagal: false };
+  w.fetch = (u, o) => {
+    if (u.startsWith('https://raw.githubusercontent.com/')) return { kode: 200, isi: DATA_JS };
+    if (u === 'https://api.anthropic.com/v1/messages/batches') {
+      if (w.tolak) return json(w.tolak, { error: { message: 'credit balance is too low' } });
+      const { custom_id, params } = JSON.parse(o.payload).requests[0];
+      assert.equal(o.headers['x-api-key'], 'kunci-claude');
+      w.permintaan.push({ agen: custom_id, params });
+      const id = 'msgbatch_' + w.permintaan.length;
+      w.batch[id] = custom_id;
+      return json(200, { id });
+    }
+    const m = /batches\/(\w+)(\/results)?$/.exec(u);
+    if (m && !m[2]) return json(200, { processing_status: w.jalan ? 'in_progress' : 'ended' });
+    if (m) {
+      const data = JSON.parse(/<data>\n(.*)\n<\/data>/s.exec(w.permintaan[m[1].slice(9) - 1].params.messages[0].content)[1]);
+      return json(200, { custom_id: 'x', result: { type: 'succeeded', message: { stop_reason: w.stop,
+        content: [{ type: 'text', text: 'Saya cari dulu' }, { type: 'text', text: JSON.stringify({ items: w.jawab[w.batch[m[1]]](data) }) }] } } });
+    }
+    const t = /^https:\/\/api\.telegram\.org\/bot123:abc\/(\w+)$/.exec(u);
+    if (t) {
+      if (w.tgGagal) throw new Error('Address unavailable: ' + u);
+      const isi = JSON.parse(o.payload);
+      if (t[1] === 'getUpdates') return json(200, { ok: true, result: w.update.filter((x) => x.update_id >= isi.offset) });
+      (t[1] === 'sendMessage' ? w.kirim : w.edit).push(isi);
+      return json(200, { ok: true, result: {} });
+    }
+    return u.startsWith('https://s.shopee.co.id/') ? 200 : 404;
+  };
+  w.jawab = {
+    'AG-01': () => [{ nama_produk: 'Lampu', platform: 'Shopee', sub_id: 'ag01_desk_01', komisi_est: 'belum diketahui', catatan_masalah: 'Silau' }],
+    'AG-02': (d) => d.produk.map((p) => ({ prod_id: p.prod_id, status_kurasi: 'APPROVED_FOR_CONTENT', alasan: 'Ulasan baik', komisi_est: '' })),
+    'AG-03': (d) => d.produk_baru.flatMap((p) => [
+      { content_id: '', prod_id: p.prod_id, jenis: 'EDUKASI', judul_hook: 'Kenapa silau', draf_teks: 'Atur arah lampu.' },
+      { content_id: '', prod_id: p.prod_id, jenis: 'PROMO', judul_hook: 'Lampu lipat', draf_teks: 'Link afiliasi: {{LINK}}' }]),
+    'AG-04': (d) => d.konten.map((c) => ({ content_id: c.content_id, judul_hook: c.judul_hook + '?', variasi_hook: ['a', 'b'], brief: 'Meja', kembalikan: false, alasan: '' })),
+  };
+  return w;
+}
+function menyala(waktu) {
+  const w = dunia();
+  const k = kantor(waktu, w.fetch);
+  Object.assign(k.props, { ANTHROPIC_API_KEY: 'kunci-claude', TELEGRAM_BOT_TOKEN: '123:abc', TELEGRAM_CHAT_ID: '77' });
+  const putar = (n = 1) => { while (n--) { k.ctx.jalankanKantor(); k.jam.t += 600e3; } };
+  let no = 0;
+  const tekan = (data, chat = 77) => w.update.push({ update_id: ++no, callback_query: { data, message: { message_id: 5, text: 'isi', chat: { id: chat } } } });
+  return { ...k, w, putar, tekan };
+}
+
+test('kantor menyala: riset sampai POSTED dengan Claude dan Telegram', () => {
+  const k = menyala('2026-12-25T01:00:00Z');
+  k.set('OFFICE_CONFIG', 0, 'kuota_harian', 1);
+  k.putar(10);
+  assert.deepEqual(k.w.permintaan.map((p) => p.agen), ['AG-01', 'AG-02', 'AG-03', 'AG-04']);
+  const minta = k.w.kirim.filter((m) => m.reply_markup);
+  assert.equal(minta.length, 2);
+  assert.match(minta[0].text, /Minta persetujuan CNT-20261225-01/);
+  assert.equal(k.w.kirim.filter((m) => /Butuh link/.test(m.text)).length, 1);
+
+  k.tekan('setuju|' + C(1), 99); // orang lain
+  k.putar();
+  assert.equal(k.baris('CONTENT_QUEUE')[0].status, 'DRAFT');
+  k.tekan('setuju|' + C(1)); k.tekan('setuju|' + C(2));
+  k.set('PRODUCTS', 0, 'link_affiliate', 'https://s.shopee.co.id/abc');
+  k.putar();
+  assert.deepEqual(k.baris('CONTENT_QUEUE').map((c) => c.status), ['READY', 'READY']);
+  assert.equal(k.baris('CONTENT_QUEUE')[1].draf_teks, 'Link afiliasi: https://s.shopee.co.id/abc');
+  assert.match(k.w.edit[0].text, /^Disetujui/);
+  k.tekan('posting|' + C(1)); k.tekan('tolak|' + C(2));
+  k.putar(2);
+  assert.deepEqual(k.baris('CONTENT_QUEUE').map((c) => c.status), ['POSTED', 'READY']);
+  assert.match(k.w.edit.at(-1).text, /^Tidak diubah, status sekarang READY/);
+  assert.equal(k.w.kirim.filter((m) => /^Siap diposting/.test(m.text)).length, 2);
+  assert.ok(!k.baris('SYSTEM_LOG').some((l) => l.level === 'ERROR'), JSON.stringify(k.baris('SYSTEM_LOG')));
+});
+
+test('permintaan Claude memuat skill, fokus, pencarian, dan skema', () => {
+  const k = menyala();
+  k.putar();
+  const p = k.w.permintaan[0].params;
+  assert.equal(p.model, 'claude-opus-5-6');
+  assert.match(p.system, /# AG-01 Scout/);
+  assert.match(p.system, /Fokus perusahaan: Afiliasi/);
+  assert.equal(p.tools[0].type, 'web_search_20260318');
+  assert.equal(p.output_config.format.schema.additionalProperties, false);
+  assert.ok(!('temperature' in p) && !('tool_choice' in p));
+});
+
+test('batas panggilan Claude per hari dan jawaban yang gagal', () => {
+  const k = menyala();
+  k.w.jawab['AG-01'] = () => [];
+  k.putar(20);
+  assert.equal(k.w.permintaan.length, 2);
+  k.jam.t += 86400e3 - 12e6;
+  k.w.stop = 'pause_turn';
+  k.putar(2);
+  assert.ok(k.baris('SYSTEM_LOG').some((l) => l.level === 'ERROR' && /tidak lengkap \(pause_turn\)/.test(l.pesan)));
+  assert.equal(k.baris('PRODUCTS').length, 0);
+
+  const j = menyala();
+  j.w.jalan = true;
+  j.putar(5);
+  assert.equal(j.w.permintaan.length, 1); // menunggu, tidak mengirim ulang
+  const s = menyala();
+  s.w.tolak = 400;
+  s.putar(5);
+  assert.equal(s.baris('SYSTEM_LOG').filter((l) => /credit balance/.test(l.pesan)).length, 1);
+});
+
+test('token Telegram dan kunci tidak pernah masuk ke Sheets atau halaman', () => {
+  const k = menyala();
+  k.w.tgGagal = true;
+  k.putar(2);
+  k.ctx.jalankanAG08();
+  const isi = JSON.stringify(Object.values(k.sheets).map((s) => s.isi)) +
+    k.ctx.doPost({ postData: { contents: JSON.stringify({ kode: k.props.KUNCI_HALAMAN, aksi: 'kantor' }) } });
+  for (const r of ['123:abc', 'kunci-claude', k.props.WEBHOOK_SECRET, k.props.KUNCI_HALAMAN]) assert.ok(!isi.includes(r));
+  assert.match(isi, /Telegram tidak bisa dihubungi/);
+});
+
+test('halaman GitHub membaca data dan mengganti fokus agen asli', () => {
+  const k = menyala();
+  const minta = (x) => JSON.parse(k.ctx.doPost({ postData: { contents: JSON.stringify({ kode: k.props.KUNCI_HALAMAN, ...x }) } }));
+  const o = minta({ aksi: 'kantor' });
+  assert.equal(o.tab.OFFICE_CONFIG.length, 8);
+  assert.equal(minta({ kode: 'salah', aksi: 'kantor' }).ok, false);
+  assert.equal(minta({ agent_id: 'AG-01', aksi: 'tulis', items: [kandidat(1)] }).tab.PRODUCTS.length, 0);
+  assert.equal(minta({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'konten-video', F: [], K: [['AG-01', 'Skill uji']] } }).ok, true);
+  k.putar();
+  assert.match(k.w.permintaan[0].params.system, /^Skill uji[\s\S]*Fokus perusahaan: Konten video[\s\S]*video pendek/);
+  assert.equal(minta({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [], K: [] } }).ok, true);
+  assert.equal(k.props['SKILL:AG-01'], undefined);
+  assert.equal(minta({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'x', F: [{ id: '../x' }], K: [] } }).ok, false);
+});
+
+test('impor laporan afiliasi ke AG-07', () => {
+  const k = kantor();
+  k.kirim('AG-01', kandidat(1));
+  const h = k.ctx.imporLaporan('Tanggal\tsub_id\tklik\torder\tkomisi_est\n24/12/2026\tag01_desk_01\t1.200\t3\tRp15.000\n24/12/2026\tlain\t1\t1\t1\n25/12/2026\tag01_desk_01\t1,5\t3\t1');
+  assert.match(h, /^1 baris disimpan\. Ditolak: baris 2 .*tidak ditemukan; baris 3 klik harus angka/);
+  const r = k.baris('CASHIER_LEDGER')[0];
+  assert.deepEqual([r.tanggal, r.klik, r.komisi_est, r.status_payout], ['2026-12-24', 1200, 15000, 'PENDING']);
+  assert.match(k.ctx.imporLaporan('a,b\n1,2'), /Judul kolom belum ada/);
+});
+
+test('kantor/data.js sama dengan skill dan fokus di repo', () => {
+  const ctx = { window: {} };
+  vm.runInNewContext(DATA_JS, ctx);
+  for (const d of fs.readdirSync(path.join(__dirname, '../agents'))) {
+    assert.equal(ctx.window.KANTOR.skills[d.slice(0, 5)], fs.readFileSync(path.join(__dirname, '../agents', d, 'SKILL.md'), 'utf8'), d);
+  }
 });

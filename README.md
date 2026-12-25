@@ -2,7 +2,9 @@
 
 Kantor AI untuk afiliasi dengan 8 agen. Arsitektur: GitHub (skill agen), Google Sheets + Apps Script (data dan proses), dan Telegram (ruang kontrol).
 
-**Status:** skill 8 agen dan Apps Script sudah tersimpan. Ikuti [panduan pasang](apps-script/README.md) untuk membuat 5 tab Google Sheets. Telegram dan otak AI untuk AG-01 sampai AG-04 belum disambungkan.
+**[Buka kantor 3D](https://fayet304.github.io/hq-affiliate-ai-office/)**
+
+Halaman itu menampilkan simulasi sampai kamu menghubungkannya ke Google Sheets milikmu. Ikuti [panduan pasang](apps-script/README.md) untuk menyalakan agen yang asli.
 
 ## 8 agen
 
@@ -19,7 +21,7 @@ Kantor AI untuk afiliasi dengan 8 agen. Arsitektur: GitHub (skill agen), Google 
 
 ## Kantor 3D
 
-`kantor/index.html` adalah simulasi kantor 3D dengan data contoh. Halaman yang sama bisa dibuka di [claude.ai](https://claude.ai/artifact/LRkAhTGUS6xjm1UfEtjjWG) (privat). Untuk membukanya dari repo ini, unduh folder `kantor/` lalu buka `index.html` di browser.
+`kantor/index.html` tampil lewat GitHub Pages. Sebelum terhubung, gerakan dan datanya contoh. Setelah terhubung, gerakan mengikuti `SYSTEM_LOG`, dan kelima tab menampilkan isi Google Sheets.
 
 ## Fokus perusahaan
 
@@ -29,7 +31,9 @@ Skill yang dipakai agen terdiri dari dua bagian: `agents/AG-XX-<nama>/SKILL.md` 
 - `fokus/afiliasi.json`: fokus awal, tanpa arahan tambahan.
 - `fokus/konten-video.json`: usulan arahan untuk konten video, belum dipakai.
 
-Menu **Pengaturan skill** di halaman kantor mengubah pengaturan yang tersimpan di halaman itu, bukan file di repo ini. Setelah file di `agents/` atau `fokus/` berubah, jalankan `node kantor/build.mjs` untuk memperbarui `kantor/data.js`.
+Agen membaca skill dan fokus dari repo ini. Bila halaman kantor sudah terhubung, menu **Pengaturan skill** menyimpan perubahan di Apps Script dan mengalahkan isi repo untuk agen itu. File di repo tidak berubah.
+
+Setelah file di `agents/` atau `fokus/` berubah di `main`, GitHub Actions menyusun ulang `kantor/data.js`.
 
 ## 5 tab Google Sheets
 

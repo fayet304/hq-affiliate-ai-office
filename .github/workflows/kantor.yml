@@ -1,0 +1,22 @@
+name: Uji dan perbarui kantor
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  kantor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # data.js memuat salinan skill dan fokus, jadi disusun ulang setiap kali keduanya berubah.
+      - run: node kantor/build.mjs
+      - run: node --test tests/*.test.js
+      - if: github.event_name == 'push'
+        run: |
+          git diff --quiet kantor/data.js && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Perbarui kantor/data.js" kantor/data.js
+          git push

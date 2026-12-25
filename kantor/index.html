@@ -26,7 +26,7 @@ p{margin:10px 0 0;max-width:68ch}
 .team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
 .team button{font:inherit;text-align:left;color:inherit;background:none;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:76px}
 .team button[aria-pressed=true]{border-color:var(--ink);background:var(--pop)}.team span{display:block;font-size:14px;line-height:1.35}
-#open{background:var(--ink);color:var(--bg)}#fok{align-self:center}
+#open,#hs{background:var(--ink);color:var(--bg)}#fok{align-self:center}
 dialog{width:min(860px,100vw - 20px);max-width:none;max-height:min(900px,100dvh - 20px);padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 20px 70px rgba(0,0,0,.45);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(6,20,14,.62)}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;background:var(--wall)}
@@ -40,6 +40,7 @@ dialog label{display:block;font-weight:600;font-size:15px;margin:14px 0}dialog i
 .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 16px}summary{cursor:pointer;font-weight:600;padding:12px 0}
 dialog #save{background:var(--ink);color:var(--bg)}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:12px}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#tag.asli{background:#0b6b3a}.steps li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px}.steps b.ok{color:light-dark(#0b6b3a,#7be0a8)}
 .now{font-weight:600;display:flex;gap:10px;align-items:center}.now::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c,#ff5a36);flex:none}
 :focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px)}
@@ -69,11 +70,11 @@ ul{list-style:none;margin:16px 0 0;padding:0}li{padding:10px 0;border-top:1px so
 </style></head><body>
 <header class="band top"><h1>HQ - Affiliate AI Office</h1>
 <p>Tonton 8 agen bekerja, berjalan, dan rapat di ruang kantormu. Klik agen untuk mengikutinya, atau geser gambar untuk memutar kamera.</p>
-<div class="nav"><button id="open">Pengaturan skill</button><strong id="fok"></strong></div></header>
-<div class="stage" id="stage"><p id="wait">Menyiapkan ruang kantor 3D</p><div id="labs" aria-hidden="true"></div><span class="tag">Simulasi, data contoh</span><p id="cap"></p></div>
+<div class="nav"><button id="open">Pengaturan skill</button><button id="hub">Hubungkan data asli</button><strong id="fok"></strong></div></header>
+<div class="stage" id="stage"><p id="wait">Menyiapkan ruang kantor 3D</p><div id="labs" aria-hidden="true"></div><span class="tag" id="tag">Simulasi, data contoh</span><p id="cap"></p></div>
 <section class="band bar"><div class="nav"><button id="call">Panggil rapat</button><button id="play">Jeda</button><button id="fast" aria-pressed="false">Percepat 3x</button><button id="c-auto">Kamera otomatis</button><button id="c-all">Seluruh ruangan</button><button id="c-meet">Ruang rapat</button><button id="full">Layar penuh</button></div>
 <div class="team" id="team"></div>
-<div class="key"><span><i style="background:#ff5a36"></i>Bekerja</span><span><i style="background:#2f7de1"></i>Berjalan</span><span><i style="background:#9b4de0"></i>Rapat</span><span><i style="background:#8a9690"></i>Menunggu</span><strong>Agen yang asli belum berjalan.</strong></div></section>
+<div class="key"><span><i style="background:#ff5a36"></i>Bekerja</span><span><i style="background:#2f7de1"></i>Berjalan</span><span><i style="background:#9b4de0"></i>Rapat</span><span><i style="background:#8a9690"></i>Menunggu</span><strong id="mode">Ini simulasi, bukan pekerjaan agen yang asli.</strong></div></section>
 <main class="band work">
 <section><h2 id="name"></h2><p class="now" id="now"></p><p id="job"></p><p id="dir"></p><p id="item"></p><div id="out"></div></section>
 <section><div class="tabs" id="tabs"></div><div id="sheet"></div><small id="note"></small></section>
@@ -87,9 +88,15 @@ ul{list-style:none;margin:16px 0 0;padding:0}li{padding:10px 0;border-top:1px so
 <details><summary>Skill dasar (SKILL.md), berlaku untuk semua fokus</summary><label>Isi SKILL.md<textarea id="ab" rows="14" spellcheck="false"></textarea></label></details>
 <button type="button" id="rst">Kembalikan agen ini ke awal</button><small>Jangan menaruh token atau API key di sini.</small></div>
 <div class="df"><p id="st" role="status"></p><div class="nav"><button type="button" id="git">Salin pesan untuk memperbarui GitHub</button><button type="button" id="undo">Batalkan perubahan</button><button type="button" id="save">Simpan dan pakai</button></div></div></dialog>
+<dialog id="hd" aria-labelledby="hh"><div class="dh"><h2 id="hh">Hubungkan data asli</h2><button type="button" id="hx">Tutup</button></div>
+<div class="db"><p>Cara termudah: di Google Sheets, klik <b>Kantor AI > 5. Hubungkan halaman GitHub</b>, lalu buka tautannya. Kamu juga bisa mengisinya di sini.</p>
+<label>URL aplikasi web<input id="hu" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
+<label>Kode halaman (KUNCI_HALAMAN)<input id="hk" type="password" autocomplete="off"></label>
+<small>Keduanya hanya disimpan di browser ini. Jangan hubungkan di komputer umum.</small></div>
+<div class="df"><p id="hm" role="status"></p><div class="nav"><button type="button" id="hp">Putuskan</button><button type="button" id="hs">Hubungkan</button></div></div></dialog>
 <section class="band todo"><div class="cols">
-<div><h2>Yang belum ada</h2><ul><li>Google Sheets dengan 5 tab</li><li>Apps Script yang menjalankan agen</li><li>Bot Telegram sebagai ruang kontrol</li></ul></div>
-<div><h2>Aturan yang menunggu jawabanmu</h2><ul class="ask"><li><b>Catatan antar agen</b>Saran: Tambah kolom catatan di PRODUCTS dan CONTENT_QUEUE, dan tulis BROKEN_LINK di status konten.</li><li><b>Link afiliasi asli</b>Saran: Kamu yang menempelkannya setelah produk lolos Vetter.</li><li><b>Persetujuan dan posting</b>Saran: Kamu menyetujui di Telegram, Link Guard mengecek, lalu kamu memposting.</li><li><b>Status, jam kerja, dan kuota</b>Saran: AG-03 sampai AG-07 mengeceknya di langkah pertama. Auditor cukup mengecek ACTIVE.</li><li><b>Jeda jadwal Scheduler</b>Saran: Tujuannya frekuensi wajar sesuai aturan platform, bukan menghindari deteksi bot.</li><li><b>Masalah audiens dari Scout</b>Saran: Simpan catatan_masalah sebagai kolom baru di PRODUCTS.</li><li><b>Kuota harian Scout</b>Saran: Scout berhenti dan mencatat INFO saat kuotanya habis.</li></ul></div>
+<div><h2>Menyalakan agen asli</h2><p>Agen bekerja di Google Sheets milikmu. Halaman ini menampilkan hasilnya.</p><p><a href="https://github.com/fayet304/hq-affiliate-ai-office/blob/main/apps-script/README.md">Buka panduan pasang</a></p></div>
+<div><ul class="steps" id="steps"></ul></div>
 </div></section>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -133,6 +140,7 @@ function route(f,t){const p=f.in.slice(0,-1).reverse(),c=t.r===f.r?t.lane:t.cros
 /* ---------- simulasi ---------- */
 let T=0,seq=0,sel=0,sh='PRODUCTS',run=true,fast=1,active=0,cap='',focus=null;
 const log=[],fly=[],count={ok:0,no:0,rep:0},cups=[0,0];
+let live=null; // jawaban terakhir dari Apps Script; null berarti simulasi
 const meet={on:false,go:false,next:1e9,who:-1,line:''};
 const B={n:'Kamu',c:'#ff5a36',boss:true};
 const ALL=[...A,B];
@@ -152,6 +160,18 @@ function* life(a,i){
  let idle=0;
  for(;;){
   if(meet.on){yield* attend(a,i);continue}
+  if(live){
+   // Data asli: agen hanya bergerak bila ada catatan baru di SYSTEM_LOG atau sedang menunggu Claude.
+   const e=a.ev.shift();
+   if(e){cap=id(i)+' '+a.n+': '+e.pesan.split('\n')[0];a.now=e.pesan.split('\n')[0];a.st='kerja';let t=0;
+    while(t<5&&!meet.on){t+=yield;a.prog=Math.min(1,t/5)}a.prog=0;
+    if(e.level!=='INFO')say(a,e.level==='ERROR'?'Ada masalah':'Perlu dicek');
+    if(i===7||Number(e.jumlah)>0&&i<6){a.hold={};const b=i===4||i===5||i===7;
+     yield* walk(a,b?['boss',i===7?1:0]:['desk',i+1],b?'Mengantar hasil ke mejamu':'Mengantar hasil ke '+A[i+1].n);
+     b?toss(a,BX-.6,1.35,BZ):toss(a,dx(i+1)-.8,1.3,dz(i+1));a.hold=null;yield* nap(.8);yield* walk(a,['seat',i],'Kembali ke meja')}
+    continue}
+   if(live.sedang[id(i)]){a.now='Menunggu jawaban Claude sejak '+live.sedang[id(i)].slice(11);a.st='kerja';a.prog=(T*.12+i*.1)%1||.01;yield;continue}
+   a.prog=0;const c=live.tab.OFFICE_CONFIG[i];a.now=c&&c.status!=='ACTIVE'?'Diistirahatkan ('+c.status+')':'Menunggu kerjaan';a.st='diam';yield;continue}
   let it=null;
   if(i===0){if(active<9&&A[1].box.length<2){const p=P[seq%P.length],q=String(seq%P.length+1).padStart(2,'0');seq++;active++;it={p,q,d:-1,ok:false,sub:'ag01_desk_'+q}}}
   else it=a.box.shift();
@@ -170,7 +190,9 @@ function* life(a,i){
    const n=A[i+1];if(i!==4)cap=a.n+' mengantar hasil ke '+n.n;yield* walk(a,['desk',i+1],'Mengantar hasil ke '+n.n);toss(a,dx(i+1)-.8,1.3,dz(i+1));a.hold=null;n.box.push(it);yield* nap(.5)}
   yield* walk(a,['seat',i],'Kembali ke meja')}
 }
-function lines(){const L=A[6].last,D=x=>x?x.p[0]:'produk baru';return[
+function lines(){if(live){const j=live.jumlah,q=live.tab.CONTENT_QUEUE,n=t=>q.filter(c=>c.status===t).length,e=live.tab.SYSTEM_LOG.filter(l=>l.level==='ERROR').length;return[
+ [8,'Fokus kita '+focus.nama+'. Bagaimana hari ini?'],[0,'Produk tercatat: '+live.tab.PRODUCTS.length],[1,j.lolos+' produk lolos, '+j.ditolak+' ditolak'],[2,n('DRAFT')+' draf di antrean'],[4,q.filter(c=>c.status==='DRAFT'&&/^\d/.test(c.jadwal_tayang)).length+' konten menunggu persetujuanmu'],[5,n('READY')+' konten siap diposting, '+n('BROKEN_LINK')+' link rusak'],[6,live.tab.CASHIER_LEDGER.length+' baris di buku kas'],[7,e?e+' ERROR di log terbaru':'Tidak ada ERROR di log terbaru'],[8,'Terima kasih. Kembali bekerja!']]}
+ const L=A[6].last,D=x=>x?x.p[0]:'produk baru';return[
  [8,'Fokus kita '+focus.nama+'. Bagaimana hari ini?'],[0,'Produk terbaru: '+D(A[0].last)],[1,count.ok+' produk lolos, '+count.no+' ditolak'],[2,(focus.format==='video'?'Naskah':'Draf')+' ditulis jujur, tanpa klaim berlebihan'],[3,'Judulnya sudah saya pertajam'],[4,'Jadwal besok pukul 19.30'],[5,'Semua link aktif'],[6,L?'Estimasi komisi '+rp(L.p[1]*L.p[3]):'Belum ada komisi baru'],[7,'Tidak ada error di log'],[8,'Bagus. Kembali bekerja!']]}
 function* bossLife(){for(;;){
  if(!meet.on){B.now='Di meja';yield;continue}
@@ -179,9 +201,11 @@ function* bossLife(){for(;;){
  while(A.some(a=>a.path.length))yield;
  meet.go=true;
  for(const [w,s] of lines()){meet.who=w;meet.line=s;cap='Rapat, '+ALL[w].n+': '+s;say(ALL[w],s,2.9);yield* nap(3.1)}
- meet.who=-1;meet.on=meet.go=false;meet.next=T+150;cap='Rapat selesai, semua kembali bekerja';yield* walk(B,['seat',8],'Kembali ke meja')}}
+ meet.who=-1;meet.on=meet.go=false;meet.next=live?1e9:T+150;cap='Rapat selesai, semua kembali bekerja';yield* walk(B,['seat',8],'Kembali ke meja')}}
 function callMeet(){if(!meet.on){meet.on=true;cap='Rapat dipanggil, semua menuju ruang rapat';hud()}}
-ALL.forEach((a,i)=>{Object.assign(a,{box:[],g:['seat',i],path:[],step:0,f:0,rf:0,sit:true,prog:0,now:'',st:'diam',hold:null,last:null,say:'',sayT:0});[a.x,a.z]=end(at(a.g));a.gen=a.boss?bossLife():life(a,i)});
+function reset(){log.length=fly.length=0;seq=active=0;Object.assign(count,{ok:0,no:0,rep:0});cups.fill(0);Object.assign(meet,{on:false,go:false,next:1e9,who:-1});
+ALL.forEach((a,i)=>{Object.assign(a,{cup:false,ev:[],box:[],g:['seat',i],path:[],step:0,f:0,rf:0,sit:true,prog:0,now:'',st:'diam',hold:null,last:null,say:'',sayT:0});[a.x,a.z]=end(at(a.g));a.gen=a.boss?bossLife():life(a,i)})}
+reset();
 function tick(dt){T+=dt;if(T>meet.next)callMeet();for(const a of ALL){a.gen.next(dt);if(a.sayT>0)a.sayT-=dt}for(let i=fly.length;i--;)if((fly[i].t+=dt*1.8)>1)fly.splice(i,1)}
 
 /* ---------- dunia 3D ---------- */
@@ -282,7 +306,7 @@ function world(){
 function board(){const g=screenTex.c.getContext('2d'),w=768,h=384,sp=meet.who>=0?ALL[meet.who]:null,key=[meet.on,meet.who,count.ok,count.no,count.rep,focus?.nama].join();if(board.k===key)return;board.k=key;
  g.fillStyle=meet.on?'#123c8c':'#0f2d22';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='left';g.textBaseline='alphabetic';g.font='700 58px "Space Grotesk",system-ui,sans-serif';g.fillText(meet.on?'Rapat harian':'Papan kantor',44,86);
  g.font='600 34px Inter,system-ui,sans-serif';g.fillText(meet.on?sp?'Giliran: '+sp.n:'Menunggu semua hadir':'Fokus: '+(focus?.nama||''),44,138,680);
- [['Lolos',count.ok,'#7be0a8'],['Ditolak',count.no,'#ff9b80'],['Laporan',count.rep,'#ffd84a']].forEach(([t,v,c],i)=>{const x=44+i*235;g.fillStyle=c;g.beginPath();g.roundRect(x,180,212,160,16);g.fill();g.fillStyle='#10201a';g.font='700 78px "Space Grotesk",system-ui,sans-serif';g.fillText(v,x+20,262);g.font='600 32px Inter,system-ui,sans-serif';g.fillText(t,x+20,316)});screenTex.needsUpdate=true}
+ [['Lolos',count.ok,'#7be0a8'],['Ditolak',count.no,'#ff9b80'],[live?'Tayang':'Laporan',count.rep,'#ffd84a']].forEach(([t,v,c],i)=>{const x=44+i*235;g.fillStyle=c;g.beginPath();g.roundRect(x,180,212,160,16);g.fill();g.fillStyle='#10201a';g.font='700 78px "Space Grotesk",system-ui,sans-serif';g.fillText(v,x+20,262);g.font='600 32px Inter,system-ui,sans-serif';g.fillText(t,x+20,316)});screenTex.needsUpdate=true}
 function pose(dt){
  ALL.forEach((a,i)=>{const mv=a.path.length>0,s=Math.sin(a.step*3.4),talk=a.sayT>0,wk=a.prog>0;let d=((a.f-a.rf+9.4248)%6.2832)-3.1416;a.rf+=d*Math.min(1,dt*9);
   a.o.position.set(a.x,0,a.z);a.o.rotation.y=a.rf;const b=a.body;b.position.y=a.sit?-.08:mv?Math.abs(s)*.09:0;b.rotation.x=0;
@@ -330,16 +354,24 @@ const rec=r=>'<dl>'+r.map(([q,v,by])=>`<div class="${by.includes(sel)?'new':''}"
 const tab=(h,r)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(([c,x])=>`<tr class="${x?'new':''}">${c.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const none=w=>`<p class="empty">${w}</p>`;
 const V={
-OFFICE_CONFIG:()=>tab(['agen','status','jam_mulai','jam_selesai','kuota_harian'],[5,5,3,3,3,20,1,1].map((q,i)=>[[id(i),'ACTIVE','08.00','21.00',q],i===sel])),
-PRODUCTS:t=>t.d<0?none('Scout masih mencari produk berikutnya.'):rec([['prod_id','PRD-20261225-'+t.q,[0]],['nama_produk',t.p[0],[0]],['platform','Shopee Affiliate',[0]],['link_affiliate',t.ok?'https://contoh.example/'+t.sub:'PENDING_LINK',[0,5]],['sub_id',t.sub,[0]],['komisi_est',t.p[1]?'5% (est. '+rp(t.p[1])+')':'60% (tidak masuk akal)',[0]],['status_kurasi',t.d<1?'PENDING_VETTING':t.bad?'REJECTED':'APPROVED_FOR_CONTENT',[0,1]]]),
-CONTENT_QUEUE:t=>t.bad?none('Produk ini ditolak Vetter, jadi tidak dibuatkan konten.'):t.d<2?none('Belum ada draf untuk produk ini. Copywriter yang mengisinya.'):rec([['content_id','CNT-20261225-'+t.q,[2]],['prod_id','PRD-20261225-'+t.q,[2]],['jenis','EDUKASI',[2]],['judul_hook',t.p[t.d<3?4:5],[2,3]],['draf_teks',t.p[focus?.format==='video'?7:6],[2]],['jadwal_tayang',t.d<4?'PENDING_SLOT':'2026-12-26 19.30',[2,4]],['status',t.ok?'APPROVED':'DRAFT',[2,4]]]),
+OFFICE_CONFIG:()=>tab(['agent_id','status','jam_mulai','jam_selesai','kuota_harian'],[5,10,5,5,3,20,100,''].map((q,i)=>[[id(i),'ACTIVE',i<7?'08:00':'',i<7?'21:00':'',q],i===sel])),
+PRODUCTS:t=>t.d<0?none('Scout masih mencari produk berikutnya.'):rec([['prod_id','PRD-20261225-'+t.q,[0]],['nama_produk',t.p[0],[0]],['platform','Shopee Affiliate',[0]],['link_affiliate',t.ok?'https://contoh.example/'+t.sub:'PENDING_LINK',[0,5]],['sub_id',t.sub,[0]],['komisi_est',t.p[1]?'5% (est. '+rp(t.p[1])+')':'60% (tidak masuk akal)',[0]],['status_kurasi',t.d<1?'PENDING_VETTING':t.bad?'REJECTED':'APPROVED_FOR_CONTENT',[0,1]],['catatan_masalah','Masalah audiens yang dijawab produk ini',[0]],['catatan',t.d<1?'':t.bad?'AG-02: komisi tidak masuk akal':'AG-02: layak',[1]]]),
+CONTENT_QUEUE:t=>t.bad?none('Produk ini ditolak Vetter, jadi tidak dibuatkan konten.'):t.d<2?none('Belum ada draf untuk produk ini. Copywriter yang mengisinya.'):rec([['content_id','CNT-20261225-'+t.q,[2]],['prod_id','PRD-20261225-'+t.q,[2]],['jenis','EDUKASI',[2]],['judul_hook',t.p[t.d<3?4:5],[2,3]],['draf_teks',t.p[focus?.format==='video'?7:6],[2]],['jadwal_tayang',t.d<4?'PENDING_SLOT':'2026-12-26 19:30',[2,4]],['status',t.d>=5?'READY':t.ok?'APPROVED':'DRAFT',[2,4,5]],['catatan',t.d<3?'':'AG-04: brief visual'+(t.d>=5?', AG-06: link lolos':''),[3,5]]]),
 CASHIER_LEDGER:t=>t.d<6?none('Belum ada rekap untuk produk ini. Cashier yang mengisinya.'):rec([['tanggal','2026-12-27',[6]],['prod_id','PRD-20261225-'+t.q,[6]],['sub_id',t.sub,[6]],['klik',t.p[2],[6]],['order',t.p[3],[6]],['komisi_est',rp(t.p[1]*t.p[3]),[6]],['komisi_approved','Rp0',[6]],['status_payout','PENDING',[6]]]),
 SYSTEM_LOG:()=>tab(['agent_id','level','pesan'],log.map(([a,m])=>[[id(a),'INFO',m],a===sel]))};
-const N={OFFICE_CONFIG:'Jam kerja dan kuota ini contoh. Angka aslinya kamu yang tentukan.',SYSTEM_LOG:'Kolom pesan masih usulan. Kolom lengkap tab ini belum ditetapkan.'};
+const N={OFFICE_CONFIG:'Jam kerja dan kuota ini contoh. Angka aslinya kamu atur di Google Sheets.',SYSTEM_LOG:'Log contoh dari simulasi.'};
+const KL={OFFICE_CONFIG:['agent_id','status','jam_mulai','jam_selesai','kuota_harian','terpakai'],PRODUCTS:['prod_id','nama_produk','platform','komisi_est','status_kurasi','link_affiliate','catatan_masalah','catatan'],CONTENT_QUEUE:['content_id','jenis','judul_hook','jadwal_tayang','status','draf_teks','catatan'],CASHIER_LEDGER:['tanggal','sub_id','klik','order','komisi_est','komisi_approved','status_payout'],SYSTEM_LOG:['waktu','agent_id','level','pesan']};
+const cut=v=>{v=String(v);return v.length>160?v.slice(0,160)+'...':v};
+function panelLive(a){const r=live.tab[sh],l=live.tab.SYSTEM_LOG.filter(x=>x.agent_id===id(sel)).pop();
+ put('item',l?'Catatan terakhir, '+esc(l.waktu)+': '+esc(cut(l.pesan)):'Belum ada catatan kerja dari agen ini.');put('out','');
+ const rows=sh==='OFFICE_CONFIG'?r:[...r].reverse();
+ put('sheet',rows.length?tab(KL[sh],rows.map(x=>[KL[sh].map(k=>cut(x[k]??'')),x.agent_id===id(sel)])):none('Tab ini masih kosong.'));
+ put('note','Data asli dari Google Sheets, terbaru di atas. Diperbarui '+esc(live.waktu)+' WIB.')}
 const was={};
 const put=(i,h)=>{if(was[i]!==h){was[i]=h;$(i).innerHTML=h}};
 function panel(){const a=A[sel],t=a.last||{d:-1,p:P[0]};
  put('name',id(sel)+' '+esc(a.n));put('job',esc(a.j));put('dir',focus?.agen[id(sel)].arahan?'<strong>Arahan fokus '+esc(focus.nama)+':</strong> '+esc(focus.agen[id(sel)].arahan):'');put('now',esc(a.now));
+ if(live)return panelLive(a);
  put('item',a.last&&t.d>=0?'Produk terakhir di tangannya: '+esc(t.p[0]):'');
  const m=sel===4&&t.d>=4?'Konten menunggu persetujuan\n'+t.p[5]+'\nTayang 26 Des 2026, 19.30':sel===7&&t.d>=7?'Laporan harian kantor\n8 agen aktif, tidak ada error\n'+t.p[0]+'\n'+t.p[2]+' klik, '+t.p[3]+' order, estimasi '+rp(t.p[1]*t.p[3]):'';
  put('out',m?`<div class="tg"><strong>Pesan Telegram untukmu</strong>${esc(m)}</div>`:'');
@@ -379,7 +411,7 @@ let saved=base(),D=copy(saved),ag=0,db=null,ready=false,rev=0,gitRev=0,busy=fals
 const dlg=$('set'),aid=()=>id(ag),cur=()=>D.F[D.fokus],dirty=()=>!same(saved,D);
 function use(meetNow){const f=saved.F[saved.fokus];focus=f;A.forEach((a,i)=>{a.w=f.agen[id(i)].label});$('fok').textContent='Fokus: '+f.nama;cap='Fokus kantor sekarang: '+f.nama;if(meetNow&&run)callMeet();panel();hud()}
 function status(){const d=dirty();$('save').disabled=!ready||busy||!d;$('undo').hidden=!d||busy;
- $('st').textContent=busy?'Menyimpan':!ready?note||'Memuat pengaturan tersimpan':note?note:d?'Ada perubahan yang belum disimpan.':!db?'Pengaturan tersimpan di browser ini saja. SKILL.md di GitHub tidak ikut berubah.':rev===gitRev?'Pengaturan ini sama dengan yang ada di GitHub.':'Tersimpan dan dipakai di kantor 3D. File di GitHub belum berubah.';
+ $('st').textContent=busy?'Menyimpan':!ready?note||'Memuat pengaturan tersimpan':note?note:d?'Ada perubahan yang belum disimpan.':live?'Pengaturan ini dipakai agen asli mulai tugas berikutnya. File di GitHub tidak berubah.':!db?'Pengaturan tersimpan di browser ini saja. SKILL.md di GitHub tidak ikut berubah.':rev===gitRev?'Pengaturan ini sama dengan yang ada di GitHub.':'Tersimpan dan dipakai di kantor 3D. File di GitHub belum berubah.';
  $('git').hidden=!(ready&&db&&!d&&!busy&&rev!==gitRev)}
 function chips(){$('fl').innerHTML=Object.values(D.F).map(f=>`<button type="button" data-f="${esc(f.id)}" aria-pressed="${f.id===D.fokus}"><b>${esc(f.nama||'Tanpa nama')}</b><span>${f.id===saved.fokus?'Sedang dipakai':'Pilih'}</span></button>`).join('')+'<button type="button" id="addf"><b>Tambah fokus</b><span>Salin dari yang dipilih</span></button>';
  $('al').innerHTML=A.map((a,i)=>`<button type="button" data-a="${i}" aria-pressed="${i===ag}">${esc(a.n)}</button>`).join('')}
@@ -401,14 +433,17 @@ $('save').onclick=async()=>{
  for(const q of Object.values(D.F))for(const k in q.agen)if(!q.agen[k].label.trim())q.agen[k].label=FL[0].agen[k].label;
  busy=true;note='';status();dlg.inert=true;const next=copy(D),r=Date.now();
  try{
-  if(db){
+  if(live){
+   const o=await api({aksi:'simpan_pengaturan',pengaturan:{fokus:next.fokus,F:Object.values(next.F).filter(f=>!same(f,FL.find(x=>x.id===f.id))),K:Object.entries(next.K).filter(([k,t])=>t!==K0[k])}});
+   if(!o.ok){note='Belum tersimpan: '+o.error+'.';throw 0}
+  }else if(db){
    for(const k in next.F)if(!same(next.F[k],saved.F[k]))await db.doc('fokus/'+k).set(next.F[k]);
    for(const k in next.K)if(next.K[k]!==saved.K[k])await(next.K[k]===K0[k]?db.doc('skills/'+k).delete():db.doc('skills/'+k).set({teks:next.K[k]}));
    await db.doc('kantor/pengaturan').set({fokus:next.fokus,rev:r});
    for(const k in saved.F)if(!next.F[k])await db.doc('fokus/'+k).delete();
   }else localStorage.setItem(LS,JSON.stringify(next));
   const ch=next.fokus!==saved.fokus;saved=next;rev=r;use(ch);
- }catch(e){note='Gagal menyimpan. Perubahanmu masih ada di sini, coba lagi.'}
+ }catch(e){note=note||'Gagal menyimpan. Perubahanmu masih ada di sini, coba lagi.'}
  busy=false;dlg.inert=false;fill()};
 const merge=(s,o)=>{for(const f of o.F)if(f&&f.id&&f.agen&&A.every((_,i)=>f.agen[id(i)]))s.F[f.id]=copy(f);for(const [k,t] of o.K)if(K0[k]&&typeof t==='string')s.K[k]=t;if(s.F[o.fokus])s.fokus=o.fokus;return s};
 async function load(){
@@ -426,7 +461,44 @@ async function load(){
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>dirty()?{D,ag,open:dlg.open}:{});
 hot?.ready?.(d=>{if(d?.D?.F){D=d.D;ag=d.ag|0;fill();if(d.open&&!dlg.open)dlg.showModal()}});
-use(false);fill();load();
+use(false);fill();const siap=load();
+
+/* ---------- data asli dari Apps Script ---------- */
+const LK='kantor-koneksi',URLOK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+let kon=null,seenLog=0,timer=0;
+// Isi dikirim sebagai teks biasa supaya browser tidak meminta izin CORS yang tidak didukung Apps Script.
+async function api(isi,k=kon){const r=await fetch(k.url,{method:'POST',body:JSON.stringify({...isi,kode:k.kode}),signal:AbortSignal.timeout(60000)});return r.json()}
+const LANGKAH=[['nyata','Google Sheets','Pasang Apps Script dan siapkan 5 tab.'],['claude','Claude','Isi API key supaya AG-01 sampai AG-04 bisa berpikir.'],['telegram','Telegram','Terima permintaan persetujuan dan laporan harian.'],['nyala','Jadwal kerja','Nyalakan putaran kerja tiap 10 menit.']];
+const steps=()=>{$('steps').innerHTML=LANGKAH.map(([k,n,t])=>{const ok=live&&(k==='nyata'||live[k]);return `<li><b class="${ok?'ok':''}">${ok?'Terhubung':live?'Belum':'Belum diketahui'}</b><span><b>${n}</b><br>${t}</span></li>`}).join('')};
+function terima(o){
+ const baru=!live;live=o;const L=o.tab.SYSTEM_LOG;
+ if(baru){reset();cap='Terhubung ke data asli. Agen bergerak saat ada pekerjaan baru.'}
+ // Saat pertama terhubung, putar ulang beberapa catatan terakhir supaya terlihat apa yang baru terjadi.
+ for(const l of baru?L.slice(-6):L.filter(l=>l._baris>seenLog)){const i=A.findIndex((_,q)=>id(q)===l.agent_id);if(i>=0){A[i].ev.push(l);if(A[i].ev.length>4)A[i].ev.shift()}}
+ seenLog=L.length?L[L.length-1]._baris:0;
+ Object.assign(count,{ok:o.jumlah.lolos,no:o.jumlah.ditolak,rep:o.jumlah.tayang});
+ if(!busy&&!dirty()){const s=merge(base(),o.pengaturan);if(!same(s,saved)){saved=s;D=copy(s);use(false);fill()}}
+ $('tag').textContent=o.nyala?'Data asli, '+o.waktu.slice(11)+' WIB':'Data asli, kantor belum dinyalakan';$('tag').className='tag asli';
+ $('mode').textContent='Gerakan mengikuti catatan kerja agen yang asli.';$('hub').textContent='Data asli terhubung';steps();panel();hud()}
+async function segar(){clearTimeout(timer);if(!kon)return;const k=kon;
+ try{const o=document.hidden&&live?null:await api({aksi:'kantor'},k);if(kon!==k)return;if(o){if(!o.ok)throw Error(o.error);terima(o)}}
+ catch(e){if(kon!==k)return;if(live){$('tag').textContent='Data terputus, terakhir '+live.waktu.slice(11)+' WIB';$('tag').className='tag'}else cap='Data asli belum bisa dibuka. Yang tampil masih simulasi.'}
+ timer=setTimeout(segar,60000)}
+async function hubungkan(url,kode){$('hm').textContent='Menghubungkan';$('hs').disabled=true;
+ try{if(!URLOK.test(url))throw Error('URL harus berakhiran /exec.');const k={url,kode},o=await api({aksi:'kantor'},k);if(!o.ok)throw Error(o.error);
+  kon=k;try{localStorage.setItem(LK,JSON.stringify(k))}catch{}await siap;terima(o);clearTimeout(timer);timer=setTimeout(segar,60000);$('hm').textContent='Terhubung.';$('hd').close();return true}
+ catch(e){$('hm').textContent='Belum terhubung: '+(e.name==='TypeError'||e.name==='SyntaxError'?'aplikasi web tidak menjawab. Pastikan aksesnya "Siapa saja".':e.name==='TimeoutError'?'aplikasi web terlalu lama menjawab.':e.message)}
+ finally{$('hs').disabled=false}}
+$('hub').onclick=()=>{$('hu').value=kon?.url||'';$('hk').value=kon?.kode||'';$('hm').textContent=live?'Sedang terhubung.':'';$('hp').hidden=!kon;$('hd').showModal()};
+$('hx').onclick=()=>$('hd').close();
+$('hs').onclick=()=>hubungkan($('hu').value.trim(),$('hk').value.trim());
+$('hp').onclick=()=>{try{localStorage.removeItem(LK)}catch{}location.reload()};
+addEventListener('visibilitychange',()=>{if(!document.hidden&&kon)segar()});
+steps();
+if(window.claude)$('hub').hidden=true; // halaman di claude.ai tidak bisa menghubungi Google
+else{const h=new URLSearchParams(location.hash.slice(1));let k=null;
+ if(h.get('url')&&h.get('kode')){history.replaceState(null,'',location.pathname);$('hu').value=h.get('url');$('hk').value=h.get('kode');$('hd').showModal();hubungkan(h.get('url'),h.get('kode'))}
+ else{try{k=JSON.parse(localStorage.getItem(LK))}catch{}if(k&&URLOK.test(k.url)){kon=k;siap.then(segar)}}}
 
 size();if(R)aim(9);
 let last=0,slow=0;
