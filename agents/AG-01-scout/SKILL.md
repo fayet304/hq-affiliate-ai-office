@@ -16,7 +16,7 @@ description: Riset masalah audiens, tren pencarian, dan kandidat produk afiliasi
 - Parameter pemicu dari `doPost(e)`: `niche_fokus` (opsional), `jumlah_target` (default: 3–5 per siklus).
 
 ## Prosedur Kerja (Langkah Singkat)
-1. Cek apakah `AG-01` berstatus `ACTIVE` dan berada di dalam jam kerja; jika tidak, tulis `INFO` ke `SYSTEM_LOG` dan berhenti.
+1. Cek apakah `AG-01` berstatus `ACTIVE`, berada di dalam jam kerja, dan `kuota_harian` hari itu belum habis; jika salah satu tidak terpenuhi, tulis `INFO` ke `SYSTEM_LOG` dan berhenti.
 2. Petakan 1 masalah spesifik audiens + sudut pandang kebutuhan (bukan sekadar daftar barang acak).
 3. Susun kandidat produk beserta estimasi komisi awal dan label `status_kurasi` = `PENDING_VETTING`.
 4. Tulis hasil ke tab `PRODUCTS` sesuai skema kolom di bawah.
@@ -34,6 +34,8 @@ Kolom wajib (urutan sesuai skema proyek):
 | `sub_id` | Format `ag01_<kode_niche>_<seq>` | `ag01_desk_01` |
 | `komisi_est` | Estimasi awal (persen atau nominal) | `5% (est. Rp15.000)` |
 | `status_kurasi` | Selalu `PENDING_VETTING` saat keluar dari `AG-01` | `PENDING_VETTING` |
+| `catatan_masalah` | Masalah audiens yang dijawab produk ini | `Keluhan kabel berantakan & pindah device lambat` |
+| `catatan` | Kosongkan; diisi `AG-02` | (kosong) |
 
 ## Payload JSON Antara (Opsional untuk Apps Script / Parser)
 ```json
