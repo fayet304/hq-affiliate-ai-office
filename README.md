@@ -1,0 +1,34 @@
+# HQ - Affiliate AI Office
+
+Kantor AI untuk afiliasi dengan 8 agen. Arsitektur: GitHub (skill agen), Google Sheets + Apps Script (data dan proses), dan Telegram (ruang kontrol).
+
+**Status:** skill 8 agen sudah tersimpan. Google Sheets, Apps Script, dan Telegram belum dibuat, jadi para agen belum berjalan.
+
+## 8 agen
+
+| ID | Nama | Tugas | Skill |
+| :--- | :--- | :--- | :--- |
+| AG-01 | Scout | Riset masalah audiens dan kandidat produk | [SKILL.md](agents/AG-01-scout/SKILL.md) |
+| AG-02 | Vetter | Memeriksa kelayakan produk | [SKILL.md](agents/AG-02-vetter/SKILL.md) |
+| AG-03 | Copywriter | Menulis draf konten dan review | [SKILL.md](agents/AG-03-copywriter/SKILL.md) |
+| AG-04 | Hook & Visual | Mengoptimalkan judul dan menyusun brief visual | [SKILL.md](agents/AG-04-hook-visual/SKILL.md) |
+| AG-05 | Scheduler | Mengatur jadwal tayang dan kuota | [SKILL.md](agents/AG-05-scheduler/SKILL.md) |
+| AG-06 | Link Guard | Memeriksa link afiliasi dan sub ID | [SKILL.md](agents/AG-06-link-guard/SKILL.md) |
+| AG-07 | Cashier | Merekap klik, order, komisi, dan payout | [SKILL.md](agents/AG-07-cashier/SKILL.md) |
+| AG-08 | Auditor | Memantau log dan mengirim laporan harian | [SKILL.md](agents/AG-08-auditor/SKILL.md) |
+
+## 5 tab Google Sheets
+
+Kolom di bawah diambil dari skill para agen.
+
+| Tab | Kolom |
+| :--- | :--- |
+| `OFFICE_CONFIG` | Satu baris per agen, memuat `status`, `jam_mulai`, `jam_selesai`, `kuota_harian` |
+| `PRODUCTS` | `prod_id`, `nama_produk`, `platform`, `link_affiliate`, `sub_id`, `komisi_est`, `status_kurasi` |
+| `CONTENT_QUEUE` | `content_id`, `prod_id`, `jenis`, `judul_hook`, `draf_teks`, `jadwal_tayang`, `status` |
+| `CASHIER_LEDGER` | `tanggal`, `prod_id`, `sub_id`, `klik`, `order`, `komisi_est`, `komisi_approved`, `status_payout` |
+| `SYSTEM_LOG` | Memuat `agent_id` dan `level` (`INFO`, `WARN`, `ERROR`); kolom lengkap belum ditetapkan |
+
+## Aturan keamanan
+
+API key, token, dan `WEBHOOK_SECRET` hanya disimpan di Script Properties pada Apps Script. Jangan menaruhnya di repo ini atau di sel Sheets.
