@@ -22,6 +22,7 @@ function kantor(waktu = '2026-12-25T03:00:00Z', luar = null) { // 10:00 WIB
     const s = { isi, maks: 10, format: {},
       getLastRow: () => isi.length, getMaxRows: () => s.maks,
       insertRowsAfter: (_, n) => { s.maks += n; }, setFrozenRows() {},
+      deleteRow: (n) => isi.splice(n - 1, 1),
       getRange(b, k, nb = 1, nk = 1) {
         const g = {
           getValues: () => Array.from({ length: nb }, (_, i) =>
@@ -47,7 +48,18 @@ function kantor(waktu = '2026-12-25T03:00:00Z', luar = null) { // 10:00 WIB
   const validasi = { requireValueInList: () => validasi, setAllowInvalid: () => validasi, build: () => ({}) };
   const pemicu = (fn) => { const t = { getHandlerFunction: () => fn, timeBased: () => t, everyMinutes: () => t,
     everyDays: () => t, atHour: () => t, inTimezone: () => t, create: () => triggers.push(t) }; return t; };
+  // Google Drive tiruan: folder berisi folder dan dokumen.
+  const drive = { folder: {}, doc: {}, tutup: false };
+  const buatFolder = (nama, induk = null, id = 'folder-otomatis-' + String(Object.keys(drive.folder).length).padStart(8, '0')) => {
+    const f = { getId: () => id, getName: () => nama, induk, createFolder: (n) => buatFolder(n, id),
+      getFoldersByName(n) { const a = Object.values(drive.folder).filter((x) => x.induk === id && x.getName() === n); return { hasNext: () => a.length > 0, next: () => a.shift() }; } };
+    return (drive.folder[id] = f);
+  };
   const ctx = vm.createContext({
+    DriveApp: { createFolder: (n) => buatFolder(n), getFolderById(i) { if (drive.tutup || !drive.folder[i]) throw new Error('No item'); return drive.folder[i]; },
+      getFileById: (i) => ({ moveTo(f) { drive.doc[i].di = f; } }) },
+    DocumentApp: { create(nama) { const id = 'doc' + Object.keys(drive.doc).length; const d = (drive.doc[id] = { nama });
+      return { getId: () => id, getUrl: () => 'https://docs.google.com/document/d/' + id, getBody: () => ({ setText: (t) => { d.isi = t; } }), saveAndClose() {} }; } },
     Date: Tanggal,
     SpreadsheetApp: { getActiveSpreadsheet: () => ss, newDataValidation: () => validasi, flush() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null,
@@ -78,7 +90,7 @@ function kantor(waktu = '2026-12-25T03:00:00Z', luar = null) { // 10:00 WIB
   const set = (tab, i, k, v) => { sheets[tab].isi[i + 1][sheets[tab].isi[0].indexOf(k)] = v; };
   const post = (isi) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ secret: props.WEBHOOK_SECRET, ...isi }) } }));
   const kirim = (agent_id, ...items) => post({ agent_id, aksi: 'tulis', items });
-  return { ctx, sheets, props, jam, http, triggers, baris, set, post, kirim };
+  return { ctx, sheets, props, jam, http, triggers, baris, set, post, kirim, drive, buatFolder };
 }
 
 const kandidat = (n, x = {}) => ({ nama_produk: 'Keyboard ' + n, platform: 'Shopee Affiliate', sub_id: 'ag01_desk_0' + n,
@@ -337,6 +349,7 @@ test('kantor menyala: riset sampai POSTED dengan Claude dan Telegram', () => {
   assert.deepEqual(k.baris('CONTENT_QUEUE').map((c) => c.status), ['POSTED', 'READY']);
   assert.match(k.w.edit.at(-1).text, /^Tidak diubah, status sekarang READY/);
   assert.equal(k.w.kirim.filter((m) => /^Siap diposting/.test(m.text)).length, 2);
+  assert.deepEqual(Object.values(k.drive.doc).map((d) => d.di.getName()), ['AG-03 Copywriter', 'AG-03 Copywriter']);
   assert.ok(!k.baris('SYSTEM_LOG').some((l) => l.level === 'ERROR'), JSON.stringify(k.baris('SYSTEM_LOG')));
 });
 
@@ -397,6 +410,58 @@ test('halaman GitHub membaca data dan mengganti fokus agen asli', () => {
   assert.equal(minta({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [], K: [] } }).ok, true);
   assert.equal(k.props['SKILL:AG-01'], undefined);
   assert.equal(minta({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'x', F: [{ id: '../x' }], K: [] } }).ok, false);
+});
+
+const riset = { id: 'AG-09', nama: 'Rani', jabatan: 'Analis tren', skill: 'Tulis ringkasan tren mingguan.' };
+const halaman = (k) => (x) => JSON.parse(k.ctx.doPost({ postData: { contents: JSON.stringify({ kode: k.props.KUNCI_HALAMAN, ...x }) } }));
+
+test('agen tambahan bekerja sekali sehari dan menyimpan file ke folder pilihan', () => {
+  const k = menyala();
+  k.w.jawab['AG-01'] = () => [];
+  k.w.jawab['AG-09'] = () => [{ judul: 'Tren minggu ini', isi: 'Lampu lipat naik.' }];
+  const simpan = (p) => halaman(k)({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [], K: [], T: [riset], B: { folder: '', susun: 'agen' }, ...p } });
+  k.buatFolder('Kerjaan', null, 'FolderPilihanKu_1234567890');
+  const r = simpan({ B: { folder: 'https://drive.google.com/drive/folders/FolderPilihanKu_1234567890?usp=sharing', susun: 'agen' } });
+  assert.deepEqual(r, { ok: true, folder: 'Kerjaan' });
+  assert.equal(k.baris('OFFICE_CONFIG').at(-1).agent_id, 'AG-09');
+  k.putar(8);
+  assert.equal(k.w.permintaan.filter((p) => p.agen === 'AG-09').length, 1);
+  assert.match(k.w.permintaan.find((p) => p.agen === 'AG-09').params.system, /^# AG-09 Rani \(Analis tren\)\n\nTulis ringkasan tren/);
+  const [d] = Object.values(k.drive.doc);
+  assert.deepEqual([d.nama, d.isi, d.di.getName(), d.di.induk], ['2026-12-25 Tren minggu ini', 'Lampu lipat naik.', 'AG-09 Rani', 'FolderPilihanKu_1234567890']);
+  assert.ok(k.baris('SYSTEM_LOG').some((l) => /File kerja disimpan: Tren minggu ini https/.test(l.pesan)));
+  assert.equal(halaman(k)({ aksi: 'kantor' }).pengaturan.T[0].nama, 'Rani');
+
+  assert.match(simpan({ B: { folder: 'bukan folder', susun: 'agen' } }).error, /tidak dikenali/);
+  assert.match(simpan({ B: { folder: 'x'.repeat(30), susun: 'agen' } }).error, /tidak bisa dibuka/);
+  assert.match(simpan({ T: [{ ...riset, skill: ' ' }] }).error, /skill AG-09 kosong/);
+  assert.match(simpan({ T: [{ ...riset, id: 'AG-01' }] }).error, /tidak sah/);
+  assert.equal(simpan({ T: [] }).ok, true);
+  assert.equal(k.baris('OFFICE_CONFIG').length, 8);
+});
+
+test('fokus tim hanya berlaku untuk anggotanya', () => {
+  const k = menyala();
+  const F = JSON.parse(DATA_JS.slice(DATA_JS.indexOf('{'), DATA_JS.lastIndexOf('}') + 1)).fokus.find((f) => f.id === 'konten-video');
+  const p = (tim, lain = []) => ({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [{ ...F, tim }, { ...F, id: 'lain', tim: lain }], K: [] } });
+  assert.match(halaman(k)(p(['AG-01'], ['AG-01'])).error, /dua tim/);
+  assert.equal(halaman(k)(p(['AG-01'])).ok, true);
+  k.putar(3);
+  assert.match(k.w.permintaan[0].params.system, /Fokus perusahaan: Konten video/);
+  assert.match(k.w.permintaan[1].params.system, /Fokus perusahaan: Afiliasi/);
+});
+
+test('Drive yang tertutup tidak menghabiskan Claude dan tidak menghentikan laporan', () => {
+  const k = menyala();
+  k.w.jawab['AG-01'] = () => [];
+  halaman(k)({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [], K: [], T: [riset] } });
+  k.props.FOLDER_OTOMATIS = 'hilang';
+  k.drive.tutup = true;
+  k.putar(4);
+  assert.equal(k.w.permintaan.filter((p) => p.agen === 'AG-09').length, 0);
+  assert.equal(k.baris('SYSTEM_LOG').filter((l) => l.agent_id === 'AG-09' && l.level === 'ERROR').length, 1);
+  k.ctx.jalankanAG08();
+  assert.ok(k.w.kirim.some((m) => /^Laporan/.test(m.text)));
 });
 
 test('impor laporan afiliasi ke AG-07', () => {

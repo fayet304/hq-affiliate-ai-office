@@ -25,6 +25,18 @@ Halaman itu menampilkan simulasi sampai kamu menghubungkannya ke Google Sheets m
 
 Tombol **Nyalakan suara** membuat para agen berbicara dalam bahasa Indonesia dengan suara bawaan browser, tanpa biaya. Teksnya juga tampil di **Percakapan terakhir**.
 
+## Menu Pengaturan
+
+Tombol **Pengaturan** di halaman kantor berisi lima bagian:
+
+1. **Fokus perusahaan atau tim.** Fokus perusahaan berlaku untuk semua agen. Fokus tim hanya berlaku untuk anggota yang kamu pilih, dan mengalahkan fokus perusahaan untuk mereka.
+2. **Nama fokus.**
+3. **Tujuan.**
+4. **Agen.** Ubah arahan dan skill, atau tambah paling banyak 4 agen baru dengan nama, jabatan, dan skill. Agen baru mendapat meja di kantor. Setelah terhubung ke Google Sheets, Claude mengerjakan skill-nya sekali sehari.
+5. **Peletakan file kerja.** Folder Google Drive untuk konten `READY`, laporan harian, dan hasil agen tambahan. Bila kosong, folder `HQ - File kerja` dibuat otomatis.
+
+AG-05 sampai AG-08 bekerja dengan aturan tetap di Apps Script, jadi arahan dan skill di menu belum mengubah cara kerja mereka.
+
 ## Fokus perusahaan
 
 Skill yang dipakai agen terdiri dari dua bagian: `agents/AG-XX-<nama>/SKILL.md` sebagai dasar, ditambah `arahan` agen itu di fokus yang sedang aktif.
@@ -33,7 +45,7 @@ Skill yang dipakai agen terdiri dari dua bagian: `agents/AG-XX-<nama>/SKILL.md` 
 - `fokus/afiliasi.json`: fokus awal, tanpa arahan tambahan.
 - `fokus/konten-video.json`: usulan arahan untuk konten video, belum dipakai.
 
-Agen membaca skill dan fokus dari repo ini. Bila halaman kantor sudah terhubung, menu **Pengaturan skill** menyimpan perubahan di Apps Script dan mengalahkan isi repo untuk agen itu. File di repo tidak berubah.
+Agen membaca skill dan fokus dari repo ini. Bila halaman kantor sudah terhubung, menu **Pengaturan** menyimpan perubahan di Apps Script dan mengalahkan isi repo untuk agen itu. File di repo tidak berubah.
 
 Setelah file di `agents/` atau `fokus/` berubah di `main`, GitHub Actions menyusun ulang `kantor/data.js`.
 

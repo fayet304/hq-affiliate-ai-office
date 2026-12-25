@@ -19,11 +19,11 @@ Tab kosong bawaan (`Sheet1`) boleh dihapus. Jangan mengubah judul kolom, karena 
 
 Semua kunci dan kode ada di **Setelan project > Properti skrip**. Jangan membagikannya atau menulisnya di Sheets maupun GitHub.
 
-Bila `Code.gs` di GitHub berubah, tempel ulang isinya, lalu buka **Terapkan > Kelola deployment**, edit, dan pilih **Versi baru**.
+Bila `Code.gs` di GitHub berubah, tempel ulang isinya, lalu buka **Terapkan > Kelola deployment**, edit, dan pilih **Versi baru**. Bila versi barunya butuh izin tambahan, klik **Kantor AI > 1. Siapkan kantor** dulu supaya Google memintanya. Izin Google Drive dan Google Docs dipakai untuk menyimpan file kerja.
 
 ## Biaya Claude
 
-AG-01 sampai AG-04 memakai model `claude-opus-5-6` lewat Message Batches, yang harganya setengah dari harga biasa. Jawaban biasanya datang pada putaran berikutnya, dan paling lama 24 jam. Permintaan dibatasi 10 kali per hari untuk semua agen (`MAKS_PANGGILAN_AI` di `Code.gs`). Atur juga batas belanja di Console. Data yang dikirim ke model ini disimpan Anthropic selama 30 hari.
+AG-01 sampai AG-04 memakai model `claude-opus-5-6` lewat Message Batches, yang harganya setengah dari harga biasa. Jawaban biasanya datang pada putaran berikutnya, dan paling lama 24 jam. Permintaan dibatasi 10 kali per hari untuk semua agen (`MAKS_PANGGILAN_AI` di `Code.gs`). Tiap agen tambahan memakai paling banyak 1 permintaan per hari (`MAKS_PANGGILAN_TAMBAHAN`). Atur juga batas belanja di Console. Data yang dikirim ke model ini disimpan Anthropic selama 30 hari.
 
 ## Yang kamu kerjakan di Sheets
 
