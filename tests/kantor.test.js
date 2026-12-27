@@ -116,9 +116,9 @@ function sampaiDraf(k, ...jenis) {
   k.kirim('AG-04', ...jenis.map((_, i) => ({ content_id: C(i + 1), judul_hook: 'Hook ' + i, brief: 'Foto meja' })));
 }
 
-test('siapkanKantor membuat 5 tab dan aman diulang', () => {
+test('siapkanKantor membuat 6 tab dan aman diulang', () => {
   const k = kantor();
-  assert.deepEqual(Object.keys(k.sheets), ['OFFICE_CONFIG', 'PRODUCTS', 'CONTENT_QUEUE', 'CASHIER_LEDGER', 'SYSTEM_LOG']);
+  assert.deepEqual(Object.keys(k.sheets), ['OFFICE_CONFIG', 'PRODUCTS', 'CONTENT_QUEUE', 'CASHIER_LEDGER', 'SYSTEM_LOG', 'TUGAS']);
   const rahasia = k.props.WEBHOOK_SECRET;
   assert.equal(rahasia.length, 64);
   k.kirim('AG-01', kandidat(1));
@@ -283,6 +283,7 @@ test('AG-07 memperbarui baris yang sama dan memberi WARN', () => {
 const DATA_JS = fs.readFileSync(path.join(__dirname, '../kantor/data.js'), 'utf8');
 const json = (kode, isi) => ({ kode, isi: JSON.stringify(isi) });
 
+const data_tugas = (p) => /<tugas>\n([^]*)\n<\/tugas>/.exec(p.params.messages[0].content)?.[1];
 /** Dunia luar tiruan: GitHub, Claude Batches, dan Telegram. */
 function dunia() {
   const w = { batal: [], permintaan: [], jawab: {}, batch: {}, stop: 'end_turn', kirim: [], edit: [], update: [], tgGagal: false };
@@ -303,7 +304,7 @@ function dunia() {
     if (m) {
       const data = JSON.parse(/<data>\n(.*)\n<\/data>/s.exec(w.permintaan[m[1].slice(9) - 1].params.messages[0].content)[1]);
       return json(200, { custom_id: 'x', result: { type: 'succeeded', message: { stop_reason: w.stop,
-        content: [{ type: 'text', text: 'Saya cari dulu' }, { type: 'text', text: JSON.stringify({ items: w.jawab[w.batch[m[1]]](data) }) }] } } });
+        content: [{ type: 'text', text: 'Saya cari dulu' }, { type: 'text', text: JSON.stringify({ items: (data_tugas(w.permintaan[m[1].slice(9) - 1]) && w.tugas ? w.tugas : w.jawab[w.batch[m[1]]])(data) }) }] } } });
     }
     const t = /^https:\/\/api\.telegram\.org\/bot123:abc\/(\w+)$/.exec(u);
     if (t) {
@@ -550,6 +551,67 @@ test('Drive yang tertutup tidak menghabiskan Claude dan tidak menghentikan lapor
   assert.equal(k.baris('SYSTEM_LOG').filter((l) => l.agent_id === 'AG-09' && l.level === 'ERROR').length, 1);
   k.ctx.jalankanAG08();
   assert.ok(k.w.kirim.some((m) => /^Laporan/.test(m.text)));
+});
+
+test('papan tugas: tulis tugas, dikerjakan, revisi, batal, dan batas harian', () => {
+  const k = menyala('2026-12-25T00:00:00Z'); // 07:00 WIB
+  delete k.sheets.TUGAS; // kantor lama
+  const minta = halaman(k);
+  atur(k)({ P: { ...P0, berhenti: ['AG-01', 'AG-02', 'AG-03', 'AG-04'] } });
+  k.w.jawab['AG-09'] = () => [];
+  k.w.tugas = (d) => [{ judul: 'Ide', isi: d.hasil_sebelumnya ? 'Revisi dari ' + d.hasil_sebelumnya.isi : 'Hasil awal' }];
+  const tambah = (x) => minta({ aksi: 'tugas_tambah', perintah: 'Buat 5 ide\nuntuk meja', untuk: ['AG-07', 'AG-09'], ...x });
+  assert.match(tambah({ untuk: [] }).error, /pilih karyawan/);
+  assert.match(tambah({ untuk: ['AG-01'] }).error, /aktif/);
+  assert.match(tambah({ perintah: ' ' }).error, /kosong/);
+  assert.equal(tambah().tugas.daftar.length, 2);
+  k.putar();
+  assert.match(k.baris('TUGAS')[0].catatan, /Menunggu jam kerja 08:00/);
+  k.jam.t += 3600e3;
+  k.w.jalan = true;
+  k.putar();
+  assert.deepEqual(k.baris('TUGAS').map((t) => t.status), ['DIKERJAKAN', 'DIKERJAKAN']);
+  const p = k.w.permintaan.find((x) => x.agen === 'AG-07' && data_tugas(x)).params;
+  assert.match(p.system, /# AG-07[\s\S]*menyimpan hasilmu ke Google Drive/);
+  assert.equal(folderDoc(k, '2. Sedang dikerjakan').filter((d) => /Buat 5 ide/.test(d.isi)).length, 2);
+  k.w.jalan = false;
+  k.putar();
+  const t = minta({ aksi: 'kantor' }).tugas;
+  assert.deepEqual([t.terpakai, t.daftar[0].status, t.daftar[0].hasil, t.daftar[0].catatan], [2, 'SELESAI', 'Hasil awal', '']);
+  assert.match(t.daftar[0].link, /^https:\/\/docs/);
+  assert.equal(folderDoc(k, '3. Sudah jadi').length, 2);
+  assert.ok(k.w.kirim.some((m) => /^Tugas selesai oleh Cashier/.test(m.text)));
+
+  tambah({ untuk: ['AG-07'], perintah: 'Lebih pendek', revisi_dari: t.daftar[0].tugas_id });
+  k.putar(2);
+  assert.equal(k.baris('TUGAS')[2].hasil, 'Revisi dari Hasil awal');
+
+  k.w.jalan = true;
+  tambah({ untuk: ['AG-07'] });
+  tambah({ untuk: ['AG-07'] });
+  k.putar();
+  assert.deepEqual(k.baris('TUGAS').slice(3).map((x) => x.status), ['DIKERJAKAN', 'MENUNGGU']); // satu per satu
+  const id = k.baris('TUGAS')[3].tugas_id;
+  const batal = k.w.batal.length;
+  assert.equal(minta({ aksi: 'tugas_batal', tugas_id: id }).ok, true);
+  assert.equal(k.w.batal.length, batal + 1);
+  assert.match(minta({ aksi: 'tugas_batal', tugas_id: id }).error, /sudah BATAL/);
+  assert.equal(minta({ aksi: 'tugas_hapus', tugas_id: id }).tugas.daftar.length, 4);
+  k.putar();
+  atur(k)({ P: { ...P0, berhenti: ['AG-01', 'AG-02', 'AG-03', 'AG-04', 'AG-07'] } });
+  k.putar();
+  assert.equal(k.baris('TUGAS')[3].status, 'MENUNGGU');
+  assert.match(k.baris('TUGAS')[3].catatan, /BERHENTI/);
+  k.w.jalan = false;
+  k.w.tugas = () => [];
+  for (let i = 0; i < 9; i++) tambah({ untuk: ['AG-09'] });
+  k.putar(25);
+  assert.equal(minta({ aksi: 'kantor' }).tugas.terpakai, 10);
+  assert.ok(k.baris('TUGAS').some((x) => x.status === 'GAGAL' && /tidak menghasilkan/.test(x.catatan)));
+  assert.ok(k.baris('TUGAS').some((x) => x.status === 'MENUNGGU' && /Batas 10 tugas/.test(x.catatan)));
+  const gagal = k.baris('TUGAS').find((x) => x.status === 'GAGAL').tugas_id;
+  assert.equal(minta({ aksi: 'tugas_ulang', tugas_id: gagal }).tugas.daftar.find((x) => x.tugas_id === gagal).status, 'MENUNGGU');
+  assert.equal(folderDoc(k, '2. Sedang dikerjakan').length, 0);
 });
 
 test('impor laporan afiliasi ke AG-07', () => {

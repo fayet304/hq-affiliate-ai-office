@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <title>HQ - Affiliate AI Office</title>
-<meta name="claude:search" content="Simulasi kantor AI afiliasi dalam ruang 3D: karyawan balok mengetik, berjalan mengantar dokumen, dan berkumpul di ruang rapat bersama pemilik. Penonton bisa mengikuti satu agen, memutar kamera, memanggil rapat, menjeda, dan melihat isi lima tab Sheets contoh yang ikut berubah. Dasbor karyawan mengatur nama proyek, merekrut dan memberhentikan agen, jam kerja, tujuan tim, dan tempat file. Tampilannya seperti video animasi balok berwarna cerah.">
+<meta name="claude:search" content="Simulasi kantor AI afiliasi dalam ruang 3D: karyawan balok mengetik, berjalan mengantar dokumen, dan berkumpul di ruang rapat bersama pemilik. Penonton bisa mengikuti satu agen, memutar kamera, memanggil rapat, menjeda, dan melihat isi lima tab Sheets contoh yang ikut berubah. Dasbor karyawan mengatur nama proyek, merekrut dan memberhentikan agen, jam kerja, tujuan tim, dan tempat file. Papan tugas mengirim tugas ke karyawan dan menampilkan hasilnya. Tampilannya seperti video animasi balok berwarna cerah.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
 <style>
@@ -26,7 +26,7 @@ p{margin:10px 0 0;max-width:68ch}
 .team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
 .team button{font:inherit;text-align:left;color:inherit;background:none;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:76px}
 .team button[aria-pressed=true]{border-color:var(--ink);background:var(--pop)}.team span{display:block;font-size:14px;line-height:1.35}
-#open,#hs{background:var(--ink);color:var(--bg)}#fok{align-self:center}
+#tugas,#hs,dialog #tk{background:var(--ink);color:var(--bg)}#fok{align-self:center}
 dialog{width:min(860px,100vw - 20px);max-width:none;max-height:min(900px,100dvh - 20px);padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 20px 70px rgba(0,0,0,.45);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(6,20,14,.62)}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;background:var(--wall)}
@@ -36,7 +36,7 @@ dialog button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8
 dialog [hidden]{display:none}dialog button:disabled{opacity:.5;cursor:default}dialog [aria-pressed=true]{background:var(--pop)}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}.opts button{text-align:left;padding:10px 14px}.opts span{display:block;font-weight:400;font-size:14px}#addf{border-style:dashed}
 .ags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-dialog label{display:block;font-weight:600;font-size:15px;margin:14px 0}fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:600;font-size:15px;padding:0}dialog .pil{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:8px 14px;border:2px solid var(--line);border-radius:8px;cursor:pointer}dialog .pil:has(:checked){border-color:var(--ink);background:var(--pop)}dialog .pil input{width:18px;height:18px;margin:0;accent-color:var(--ink)}.team [hidden]{display:none}.jam{max-width:360px;grid-template-columns:1fr 1fr!important}.kar{margin-top:12px}.kar li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 0 8px;border:0}.kar .ka{text-align:left}.kar span{display:block;font-weight:400;font-size:14px}.kar .ak{display:flex;gap:8px}#form{margin-top:16px;padding:4px 18px 16px;border:2px solid var(--ink);border-radius:10px}#damp li{font-size:15px}#jk{margin:14px 0}.team #rek{border-style:dashed}#bt a{font-weight:400}
+dialog label{display:block;font-weight:600;font-size:15px;margin:14px 0}fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:600;font-size:15px;padding:0}dialog .pil{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:8px 14px;border:2px solid var(--line);border-radius:8px;cursor:pointer}dialog .pil:has(:checked){border-color:var(--ink);background:var(--pop)}dialog .pil input{width:18px;height:18px;margin:0;accent-color:var(--ink)}.team [hidden]{display:none}.jam{max-width:360px;grid-template-columns:1fr 1fr!important}.kar{margin-top:12px}.kar li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 0 8px;border:0}.kar .ka{text-align:left}.kar span{display:block;font-weight:400;font-size:14px}.kar .ak{display:flex;gap:8px}#form{margin-top:16px;padding:4px 18px 16px;border:2px solid var(--ink);border-radius:10px}#damp li{font-size:15px}#jk{margin:14px 0}.team #rek{border-style:dashed}#bt a{font-weight:400}.tgs li{padding:14px 0}.tgs .nav{margin-top:10px}.tgs b{display:block;overflow-wrap:anywhere}.tgs p{margin:4px 0 0}.tgs pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:8px 0 0}.sts{display:inline-block;border-radius:6px;padding:1px 8px;margin-right:8px;font-size:14px;font-weight:600;background:var(--line)}.sts.DIKERJAKAN{background:#ff8a5c;color:#0b0d0c}.sts.SELESAI{background:#7be0a8;color:#0b0d0c}.sts.GAGAL{background:#ffb4a3;color:#0b0d0c}
 dialog input,dialog textarea,dialog select{display:block;width:100%;margin-top:6px;font:400 16px/1.5 Inter,system-ui,sans-serif;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
 .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 16px}summary{cursor:pointer;font-weight:600;padding:12px 0}
 dialog #save{background:var(--ink);color:var(--bg)}
@@ -72,14 +72,14 @@ ul{list-style:none;margin:16px 0 0;padding:0}li{padding:10px 0;border-top:1px so
 </style></head><body>
 <header class="band top"><h1>HQ - Affiliate AI Office</h1>
 <p>Rekrut timmu sendiri, lalu tonton mereka bekerja, berjalan, dan rapat. Klik agen untuk mengikutinya, atau geser gambar untuk memutar kamera.</p>
-<div class="nav"><button id="open">Dasbor karyawan</button><button id="hub">Hubungkan data asli</button><strong id="fok"></strong></div></header>
+<div class="nav"><button id="tugas">Beri tugas</button><button id="open">Dasbor karyawan</button><button id="hub">Hubungkan data asli</button><strong id="fok"></strong></div></header>
 <div class="stage" id="stage"><p id="wait">Menyiapkan ruang kantor 3D</p><div id="labs" aria-hidden="true"></div><span class="tag" id="tag">Simulasi, data contoh</span><button id="snd" aria-pressed="false">Nyalakan suara</button><p id="cap"></p></div>
 <section class="band bar"><div class="nav"><button id="call">Panggil rapat</button><button id="play">Jeda</button><button id="fast" aria-pressed="false">Percepat 3x</button><button id="c-auto">Kamera otomatis</button><button id="c-all">Seluruh ruangan</button><button id="c-meet">Ruang rapat</button><button id="full">Layar penuh</button></div>
 <p id="sm" role="status"></p><details class="talk" open><summary>Percakapan terakhir</summary><ul id="talk"></ul></details>
 <div class="team" id="team"></div>
 <div class="key"><span><i style="background:#ff5a36"></i>Bekerja</span><span><i style="background:#2f7de1"></i>Berjalan</span><span><i style="background:#9b4de0"></i>Rapat</span><span><i style="background:#8a9690"></i>Menunggu</span><strong id="mode">Ini simulasi, bukan pekerjaan agen yang asli.</strong></div></section>
 <main class="band work">
-<section><h2 id="name"></h2><p class="now" id="now"></p><p id="job"></p><p id="dir"></p><p id="item"></p><div id="out"></div></section>
+<section><h2 id="name"></h2><p class="now" id="now"></p><p id="job"></p><p id="dir"></p><p id="item"></p><div id="out"></div><div class="nav"><button id="beri">Beri tugas</button></div></section>
 <section><div class="tabs" id="tabs"></div><div id="sheet"></div><small id="note"></small></section>
 </main>
 <dialog id="set" aria-labelledby="sh2"><div class="dh"><h2 id="sh2">Dasbor karyawan</h2><button type="button" id="shut">Tutup</button></div>
@@ -105,6 +105,12 @@ ul{list-style:none;margin:16px 0 0;padding:0}li{padding:10px 0;border-top:1px so
 <h3>4. Tujuan tim dibentuk</h3><label><span id="fdl"></span><textarea id="fd" rows="3"></textarea></label>
 <h3>5. Tempat file</h3><p>Tempel link folder Google Drive. Bila kosong, foldernya dibuat otomatis.</p><div id="bt"></div></div>
 <div class="df"><p id="st" role="status"></p><div class="nav"><button type="button" id="git">Salin pesan untuk memperbarui GitHub</button><button type="button" id="undo">Batalkan perubahan</button><button type="button" id="save">Simpan dan pakai</button></div></div></dialog>
+<dialog id="tg" aria-labelledby="th"><div class="dh"><h2 id="th">Papan tugas</h2><button type="button" id="tx">Tutup</button></div>
+<div class="db"><h3 id="tn">Tugas baru</h3><p id="tr" hidden></p><label>Apa yang harus dikerjakan?<textarea id="tt" rows="4" maxlength="4000" placeholder="Contoh: Buat 5 ide video pendek tentang meja kerja rapi, lengkap dengan kalimat pembukanya."></textarea></label>
+<fieldset><legend>Siapa yang mengerjakan?</legend><div class="ags" id="tw"></div></fieldset>
+<small>Semua karyawan bisa menerima tugas dan mengerjakannya sesuai skill mereka. Hasilnya berupa dokumen. Mereka tidak bisa login, memposting, atau mengubah isi Google Sheets dari sini.</small>
+<h3>Daftar tugas</h3><ul class="tgs" id="td"></ul></div>
+<div class="df"><p id="ts" role="status"></p><div class="nav"><button type="button" id="tb" hidden>Batal revisi</button><button type="button" id="tk">Kirim tugas</button></div></div></dialog>
 <dialog id="hd" aria-labelledby="hh"><div class="dh"><h2 id="hh">Hubungkan data asli</h2><button type="button" id="hx">Tutup</button></div>
 <div class="db"><p>Cara termudah: di Google Sheets, klik <b>Kantor AI > 5. Hubungkan halaman GitHub</b>, lalu buka tautannya. Kamu juga bisa mengisinya di sini.</p>
 <label>URL aplikasi web<input id="hu" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
@@ -205,15 +211,29 @@ function tempatRapat(a){const ada=AG().filter(x=>x!==a&&x.rapat===meet.no).map(x
 function* attend(a,i){const h=a.hold;a.hold=null;if(a.rapat!==meet.no)tempatRapat(a);yield* walk(a,['meet',i],'Menuju ruang rapat');a.now='Rapat';a.st='rapat';while(meet.on)yield;yield* walk(a,['seat',i],'Kembali ke meja');a.hold=h}
 // Penerima hasil berikutnya. Tanpa Hook & Visual, draf langsung ke Scheduler. null = berhenti di mejamu.
 const lanjutKe=i=>{const n=i===2&&!aktif(A[3])?A[4]:A[i+1];return n&&aktif(n)?n:null};
+/* ---------- papan tugas ---------- */
+let lokal=[]; // tugas saat simulasi; bentuknya sama dengan tab TUGAS di Google Sheets
+const daftarTugas=()=>live?live.tugas?.daftar||[]:lokal,tugasAktif=a=>daftarTugas().find(t=>t.agent_id===a.id&&t.status==='DIKERJAKAN');
+const judulTugas=t=>{const j=t.perintah.split('\n')[0];return j.length>80?j.slice(0,80)+'...':j};
+function ubahTugas(t,isi){Object.assign(t,isi);try{localStorage.setItem('kantor-tugas',JSON.stringify(lokal))}catch{}gambarTugas()}
+const lepasTugas=a=>{for(const t of lokal)if(t.status==='DIKERJAKAN'&&(!a||t.agent_id===a.id))ubahTugas(t,{status:'MENUNGGU'})};
+function* kerjaTugas(a,i,t){ubahTugas(t,{status:'DIKERJAKAN'});const j='Mengerjakan tugas: '+judulTugas(t);cap=a.n+' mulai mengerjakan tugas darimu';say(a,'Siap, Bos. Saya kerjakan sekarang.');
+ let s=0;while(s<16){if(t.status!=='DIKERJAKAN'){a.prog=0;return}if(meet.on){a.prog=0;yield* attend(a,i)}a.now=j;a.st='kerja';s+=yield;a.prog=Math.min(1,s/16)}
+ a.prog=0;a.hold={};yield* walk(a,['boss',1],'Mengantar hasil tugas ke mejamu');say(a,'Bos, tugas darimu sudah selesai.',2.6);while(masihBicara(a))yield;toss(a,BX-.6,1.35,BZ);a.hold=null;
+ if(t.status==='DIKERJAKAN')ubahTugas(t,{status:'SELESAI',selesai:waktuKini(),judul_hasil:'Contoh hasil',hasil:'Ini baru peragaan. Setelah Google Sheets dan Claude terhubung, hasil tulisan '+a.n+' muncul di sini.'});
+ yield* nap(1);yield* walk(a,['seat',i],'Kembali ke meja')}
+const waktuKini=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,16).replace('T',' ');
+const tugasBaru=a=>lokal.find(t=>t.agent_id===a.id&&t.status==='MENUNGGU');
 function* hidup(a,i){
    // Data asli: agen hanya bergerak bila ada catatan baru di SYSTEM_LOG atau sedang menunggu Claude.
    const e=a.ev.shift();
-   if(e){cap=id(i)+' '+a.n+': '+e.pesan.split('\n')[0];say(a,i===7?'Bos, laporan harian sudah siap.':/^\d+ data disimpan/.test(e.pesan)&&Number(e.jumlah)>0?i>8?'Bos, '+e.jumlah+' file kerja sudah saya simpan.':e.jumlah+' '+HASIL[i]:cut(e.pesan.split('\n')[0]),3);a.now=e.pesan.split('\n')[0];a.st='kerja';let t=0;
+   if(e){cap=id(i)+' '+a.n+': '+e.pesan.split('\n')[0];const tgs=/^Tugas selesai/.test(e.pesan),lapor=i===7&&!/ tugas|^Tugas/.test(e.pesan);say(a,tgs?'Bos, tugas darimu sudah selesai.':/^Mulai mengerjakan tugas/.test(e.pesan)?'Siap, Bos. Saya kerjakan sekarang.':lapor?'Bos, laporan harian sudah siap.':/^\d+ data disimpan/.test(e.pesan)&&Number(e.jumlah)>0?i>8?'Bos, '+e.jumlah+' file kerja sudah saya simpan.':e.jumlah+' '+HASIL[i]:cut(e.pesan.split('\n')[0]),3);a.now=e.pesan.split('\n')[0];a.st='kerja';let t=0;
     while(t<5&&!meet.on){t+=yield;a.prog=Math.min(1,t/5)}a.prog=0;
-    if(i===7||Number(e.jumlah)>0&&i!==6){a.hold={};const n=i<7&&lanjutKe(i),b=i===4||i===5||!n;
+    if(tgs||lapor||Number(e.jumlah)>0&&i!==6){a.hold={};const n=i<7&&lanjutKe(i),b=tgs||i===4||i===5||!n;
      yield* walk(a,b?['boss',i>6?1:0]:['desk',no(n)],b?'Mengantar hasil ke mejamu':'Mengantar hasil ke '+n.n);
      b?toss(a,BX-.6,1.35,BZ):toss(a,dx(no(n))-.8,1.3,dz(no(n)));a.hold=null;yield* nap(.8);yield* walk(a,['seat',i],'Kembali ke meja')}
     return}
+   const tg=tugasAktif(a);if(tg){a.now='Mengerjakan tugas: '+judulTugas(tg);a.st='kerja';a.prog=(T*.12+i*.1)%1||.01;yield;return}
    if(live.sedang[id(i)]){a.now='Menunggu jawaban Claude sejak '+live.sedang[id(i)].slice(11);a.st='kerja';a.prog=(T*.12+i*.1)%1||.01;yield;return}
    a.prog=0;const c=live.tab.OFFICE_CONFIG.find(c=>c.agent_id===id(i));a.now=c&&c.status!=='ACTIVE'?'Diistirahatkan ('+c.status+')':'Menunggu kerjaan';a.st='diam';yield;
 }
@@ -221,6 +241,7 @@ function* hidup(a,i){
 function* lifeX(a,i){let tunggu=4+(i-9)%6*7;for(;;){
  if(meet.on){yield* attend(a,i);continue}
  if(live){yield* hidup(a,i);continue}
+ const tg=tugasBaru(a);if(tg){yield* kerjaTugas(a,i,tg);continue}
  a.now='Menunggu kerjaan';a.st='diam';a.prog=0;tunggu-=yield;if(tunggu>0)continue;
  let t=0;while(t<12){if(meet.on){a.prog=0;yield* attend(a,i)}a.now=a.w;a.st='kerja';t+=yield;a.prog=Math.min(1,t/12)}
  a.prog=0;a.hold={};yield* walk(a,['boss',1],'Mengantar file kerja ke mejamu');say(a,'Bos, tugas '+a.jab.toLowerCase()+' hari ini sudah selesai.',2.6);while(masihBicara(a))yield;
@@ -230,6 +251,7 @@ function* life(a,i){
  for(;;){
   if(meet.on){yield* attend(a,i);continue}
   if(live){yield* hidup(a,i);continue}
+  const tg=tugasBaru(a);if(tg){yield* kerjaTugas(a,i,tg);continue}
   let it=null;
   if(i===0){if(jalan.size<9&&A[1].box.length<2){const p=P[seq%P.length],q=String(seq%P.length+1).padStart(2,'0');seq++;it={p,q,d:-1,ok:false,sub:'ag01_desk_'+q};jalan.add(it)}}
   else it=a.box.shift();
@@ -270,7 +292,7 @@ function* bossLife(){for(;;){
  for(const [w,s] of acara()){meet.who=w;meet.line=s;cap='Rapat, '+ALL[w].n+': '+s;say(ALL[w],s,2.9);yield* nap(3.1);while(masihBicara(ALL[w]))yield}
  meet.who=-1;meet.on=meet.go=false;meet.next=live?1e9:T+150;cap='Rapat selesai, semua kembali bekerja';yield* walk(B,['seat',8],'Kembali ke meja')}}
 function callMeet(){if(!meet.on){meet.on=true;meet.no++;cap='Rapat dipanggil, semua menuju ruang rapat';hud()}}
-function reset(){log.length=fly.length=0;seq=0;jalan.clear();Object.assign(count,{ok:0,no:0,rep:0});cups.fill(0);Object.assign(meet,{on:false,go:false,next:1e9,who:-1});
+function reset(){lepasTugas();log.length=fly.length=0;seq=0;jalan.clear();Object.assign(count,{ok:0,no:0,rep:0});cups.fill(0);Object.assign(meet,{on:false,go:false,next:1e9,who:-1});
  ALL.forEach((a,i)=>{if(a.pergi){a.pergi=false;a.mati=true}if(!a.mati)mulai(a,i)});ruang()}
 const hidupnya=(a,i)=>a.boss?bossLife():i>8?lifeX(a,i):life(a,i);
 function mulai(a,i){Object.assign(a,{cup:false,ev:[],box:[],tgn:null,g:['seat',i],path:[],step:0,f:0,rf:0,sit:true,prog:0,now:'',st:'diam',hold:null,last:null,say:'',sayT:0});[a.x,a.z]=end(at(a.g));a.gen=hidupnya(a,i)}
@@ -281,7 +303,7 @@ function* keluar(a){yield* walk(a,['pintu'],'Pamit pulang');a.mati=true;a.pergi=
 function rekrut(a,jalanMasuk){const i=no(a);if(a.pergi){a.pergi=false;a.path=[];a.gen=masuk(a,i);return}
  const isi=ALL.filter(x=>x!==a&&!x.boss&&!x.mati).map(x=>x.kur);if(a.kur==null||isi.includes(a.kur)){a.kur=0;while(isi.includes(a.kur))a.kur++}
  a.mati=false;ruang();mulai(a,i);if(jalanMasuk){a.g=['pintu'];[a.x,a.z]=end(at(a.g));a.sit=false;a.gen=masuk(a,i)}}
-function berhentikan(a,jalanKeluar){for(const it of [...a.box,a.tgn])jalan.delete(it);if(a.g[0]==='cool')cups[a.g[1]]=0;
+function berhentikan(a,jalanKeluar){lepasTugas(a);for(const it of [...a.box,a.tgn])jalan.delete(it);if(a.g[0]==='cool')cups[a.g[1]]=0;
  Object.assign(a,{box:[],tgn:null,hold:null,cup:false,prog:0,ev:[]});if(!jalanKeluar){a.mati=true;return ruang()}
  a.pergi=true;say(a,'Saya pamit. Terima kasih, semuanya.',3);a.gen=keluar(a)}
 reset();
@@ -529,7 +551,7 @@ function use(meetNow,jalan){const f=saved.F[saved.fokus];focus=f;
  for(const a of ALL)if(!a.boss&&!aktif(a)&&kerja.includes(a.id))rekrut(a,jalan);
  ALL.forEach((a,i)=>{if(a.boss)return;$('d'+i).hidden=!aktif(a);$('d'+i).querySelector('b').textContent=a.n;if(aktif(a))a.w=agenF(fokusUntuk(saved,a.id),a.id).label});
  if(!aktif(ALL[sel]))pick(no(AG()[0]),false);if(shot.a&&!aktif(shot.a))shot={k:'all',t:4};if(mode==='who'&&jalan)setMode('auto');
- const tim=Object.values(saved.F).filter(x=>x.tim?.length);$('fok').textContent='Proyek: '+f.nama+tim.map(x=>', '+x.nama+' ('+x.tim.filter(k=>kerja.includes(k)).length+' orang)').join('')+'. '+kerja.length+' karyawan.';cap='Proyek kantor sekarang: '+f.nama;if(meetNow&&run)callMeet();panel();hud()}
+ const tim=Object.values(saved.F).filter(x=>x.tim?.length);$('fok').textContent='Proyek: '+f.nama+tim.map(x=>', '+x.nama+' ('+x.tim.filter(k=>kerja.includes(k)).length+' orang)').join('')+'. '+kerja.length+' karyawan.';cap='Proyek kantor sekarang: '+f.nama;if(meetNow&&run)callMeet();if(ready)gambarTugas();panel();hud()}
 function status(){const d=dirty();$('save').disabled=!ready||busy||!d;$('undo').hidden=!d||busy;
  $('st').textContent=busy?'Menyimpan':!ready?note||'Memuat data tersimpan':note?note:d?'Ada perubahan yang belum disimpan.':live?'Dipakai karyawan asli mulai tugas berikutnya.':!db?'Tersimpan di browser ini saja, dan dipakai simulasi. Hubungkan data asli supaya karyawanmu benar-benar bekerja.':rev===gitRev?'Pengaturan ini sama dengan yang ada di GitHub.':'Tersimpan dan dipakai di kantor 3D. File di GitHub belum berubah.';
  $('git').hidden=!(ready&&db&&!d&&!busy&&rev!==gitRev)}
@@ -624,12 +646,51 @@ hot?.snapshot?.(()=>dirty()?{D,pk,open:dlg.open}:{});
 hot?.ready?.(d=>{if(d?.D?.P){D=d.D;pk=d.pk||'';fill();if(d.open&&!dlg.open)dlg.showModal()}});
 use(false);fill();const siap=load();
 
+/* ---------- papan tugas: formulir dan daftar ---------- */
+const pilihT=new Set();let revisi=null,tNote='',tBusy=false,tKunci='';
+const STS={MENUNGGU:'Menunggu',DIKERJAKAN:'Sedang dikerjakan',SELESAI:'Selesai',GAGAL:'Gagal',BATAL:'Dibatalkan'};
+function gambarTugas(){const L=daftarTugas(),jalan=L.filter(t=>t.status==='MENUNGGU'||t.status==='DIKERJAKAN'),orang=kerjaA(saved),nama=k=>saved.T.find(t=>t.id===k)?.nama||A.find(a=>a.id===k)?.n||k;
+ $('tugas').textContent=jalan.length?'Beri tugas ('+jalan.length+' berjalan)':'Beri tugas';
+ for(const k of pilihT)if(!orang.includes(k))pilihT.delete(k);
+ $('tk').disabled=tBusy;$('tb').hidden=!revisi;$('tn').textContent=revisi?'Minta revisi':'Tugas baru';$('tr').hidden=!revisi;if(revisi)$('tr').textContent='Untuk hasil "'+(revisi.judul_hasil||judulTugas(revisi))+'" dari '+nama(revisi.agent_id)+'. Tulis apa yang perlu diubah.';
+ $('ts').textContent=tBusy?'Mengirim':tNote||(!live?'Masih simulasi: karyawan memperagakan tugasnya, dan hasilnya hanya contoh. Hubungkan data asli supaya tugas benar-benar dikerjakan.':!(live.versi>=4)?'Code.gs di Google Sheets masih versi lama. Tempel versi terbaru dari GitHub dan deploy ulang untuk memakai papan tugas.':!live.claude?'Claude belum terhubung, jadi tugas akan menunggu.':!live.nyala?'Kantor belum dinyalakan, jadi tugas akan menunggu.':'Hari ini '+live.tugas.terpakai+' dari '+live.tugas.maks+' tugas terpakai. Tiap karyawan yang kamu pilih memakai 1 permintaan Claude berbayar.');
+ const kunci=JSON.stringify([L,orang.map(nama),[...pilihT],!!live,revisi?.tugas_id]);if(kunci===tKunci)return;tKunci=kunci;
+ const buka=new Set([...$('td').querySelectorAll('details[open]')].map(d=>d.dataset.d)),fokus=document.activeElement?.dataset?.w;
+ $('tw').innerHTML=orang.map(k=>`<label class="pil"><input type="checkbox" data-w="${k}"${pilihT.has(k)?' checked':''}>${esc(nama(k))}</label>`).join('');if(fokus)$('tw').querySelector(`[data-w="${fokus}"]`)?.focus();
+ const urut=t=>t.status==='DIKERJAKAN'?0:t.status==='MENUNGGU'?1:2;
+ $('td').innerHTML=[...L].reverse().sort((a,b)=>urut(a)-urut(b)).map(t=>{const h=/^https:\/\/docs\.google\.com\//.test(t.link||'')?t.link:'',n=esc(t.tugas_id),tb=(x,y)=>`<button type="button" data-x="${x}" data-i="${n}">${y}</button>`;
+  return `<li><b>${esc(judulTugas(t))}</b><p><span class="sts ${esc(t.status)}">${STS[t.status]||esc(t.status)}</span>${esc(nama(t.agent_id))}, ${esc(t.selesai||t.dibuat)}${t.revisi_dari?', revisi':''}</p>${t.catatan?`<p>${esc(t.catatan)}</p>`:''}
+  <details data-d="${n}"${buka.has(t.tugas_id)?' open':''}><summary>${t.hasil?'Lihat hasil':'Lihat tugas'}</summary>${t.hasil?`<b>${esc(t.judul_hasil)}</b><pre>${esc(t.hasil)}${t.hasil.length>=1500?'...':''}</pre><p><b>Tugas darimu</b></p>`:''}<pre>${esc(t.perintah)}</pre></details>
+  <div class="nav">${h?`<a href="${esc(h)}" target="_blank" rel="noopener">Buka dokumen</a>`:''}${t.status==='SELESAI'?tb('revisi','Minta revisi')+tb('hapus','Hapus dari daftar'):t.status==='GAGAL'||t.status==='BATAL'?tb('ulang','Kerjakan lagi')+tb('hapus','Hapus dari daftar'):tb('batal','Batalkan')}</div></li>`}).join('')||'<li>Belum ada tugas. Tulis tugas pertamamu di atas.</li>'}
+/** Satu pintu untuk semua perubahan papan tugas: ke Apps Script bila terhubung, atau ke simulasi. */
+async function kirimTugas(aksi,isi){
+ if(live){if(!(live.versi>=4)){tNote='';return false}
+  tBusy=true;tNote='';gambarTugas();try{const o=await api({aksi,...isi});if(!o.ok)throw Error(o.error);live.tugas=o.tugas;return true}catch(e){tNote='Belum terkirim: '+(e.name==='TypeError'||e.name==='TimeoutError'||e.name==='SyntaxError'?'Google Sheets tidak menjawab. Muat ulang halaman dan cek daftar tugas sebelum mengirim lagi':e.message)+'.';return false}finally{tBusy=false}}
+ if(aksi==='tugas_tambah')isi.untuk.forEach((k,q)=>lokal.push({tugas_id:'SIM-'+Date.now()+'-'+q,agent_id:k,perintah:isi.perintah,status:'MENUNGGU',dibuat:waktuKini(),selesai:'',judul_hasil:'',hasil:'',link:'',catatan:'',revisi_dari:isi.revisi_dari||''}));
+ const t=lokal.find(t=>t.tugas_id===isi.tugas_id);
+ if(aksi==='tugas_batal')t.status='BATAL';if(aksi==='tugas_ulang')t.status='MENUNGGU';if(aksi==='tugas_hapus')lokal=lokal.filter(x=>x!==t);
+ ubahTugas(t||{},{});return true}
+const bukaTugas=k=>{pilihT.clear();if(k)pilihT.add(k);revisi=null;tNote='';gambarTugas();$('tg').showModal();$('tt').focus()};
+$('tugas').onclick=()=>bukaTugas();$('beri').onclick=()=>bukaTugas(id(sel));$('tx').onclick=()=>$('tg').close();
+$('tb').onclick=()=>{revisi=null;tNote='';gambarTugas();$('tt').focus()};
+$('tw').onchange=e=>{const k=e.target.dataset.w;e.target.checked?pilihT.add(k):pilihT.delete(k);tNote='';gambarTugas()};
+$('tk').onclick=async()=>{const perintah=$('tt').value.trim(),untuk=[...pilihT];
+ if(!perintah||!untuk.length){tNote=perintah?'Pilih siapa yang mengerjakan.':'Tulis dulu tugasnya.';gambarTugas();if(!perintah)$('tt').focus();return}
+ const n=untuk.map(k=>ALL.find(a=>a.id===k)?.n).join(', ');
+ if(await kirimTugas('tugas_tambah',{perintah,untuk,revisi_dari:revisi?.tugas_id||''})){$('tt').value='';pilihT.clear();revisi=null;tNote='Terkirim ke '+n+'. '+(live?'Mulai dikerjakan paling lama 10 menit lagi, selama masih jam kerja.':'Tutup papan ini untuk melihatnya bekerja.')}
+ gambarTugas()};
+$('td').onclick=async e=>{const b=e.target.closest('button');if(!b||tBusy)return;const i=b.dataset.i,x=b.dataset.x;tNote='';
+ if(x==='revisi'){revisi=daftarTugas().find(t=>t.tugas_id===i);pilihT.clear();if(kerjaA(saved).includes(revisi.agent_id))pilihT.add(revisi.agent_id);gambarTugas();$('tt').focus();$('tn').scrollIntoView({block:'nearest'});return}
+ await kirimTugas('tugas_'+x,{tugas_id:i});if(revisi?.tugas_id===i)revisi=null;gambarTugas()};
+try{const o=JSON.parse(localStorage.getItem('kantor-tugas'));if(Array.isArray(o))lokal=o.filter(t=>t&&typeof t.perintah==='string'&&t.tugas_id&&t.agent_id);lepasTugas()}catch{}
+gambarTugas();
+
 /* ---------- data asli dari Apps Script ---------- */
 const LK='kantor-koneksi',URLOK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 let kon=null,seenLog=0,timer=0;
 // Isi dikirim sebagai teks biasa supaya browser tidak meminta izin CORS yang tidak didukung Apps Script.
 async function api(isi,k=kon){const r=await fetch(k.url,{method:'POST',body:JSON.stringify({...isi,kode:k.kode}),signal:AbortSignal.timeout(60000)});return r.json()}
-const LANGKAH=[['nyata','Google Sheets','Pasang Apps Script dan siapkan 5 tab.'],['claude','Claude','Isi API key supaya karyawan bisa berpikir.'],['telegram','Telegram','Terima permintaan persetujuan dan laporan harian.'],['nyala','Jadwal kerja','Nyalakan putaran kerja tiap 10 menit.']];
+const LANGKAH=[['nyata','Google Sheets','Pasang Apps Script dan siapkan tab-tabnya.'],['claude','Claude','Isi API key supaya karyawan bisa berpikir.'],['telegram','Telegram','Terima permintaan persetujuan dan laporan harian.'],['nyala','Jadwal kerja','Nyalakan putaran kerja tiap 10 menit.']];
 const steps=()=>{$('steps').innerHTML=LANGKAH.map(([k,n,t])=>{const ok=live&&(k==='nyata'||live[k]);return `<li><b class="${ok?'ok':''}">${ok?'Terhubung':live?'Belum':'Belum diketahui'}</b><span><b>${n}</b><br>${t}</span></li>`}).join('')};
 function terima(o){
  const baru=!live;live=o;const L=o.tab.SYSTEM_LOG;
@@ -640,7 +701,7 @@ function terima(o){
  Object.assign(count,{ok:o.jumlah.lolos,no:o.jumlah.ditolak,rep:o.jumlah.tayang});
  if(!busy&&!dirty()){const s=merge(base(),o.pengaturan);if(!same(s,saved)){saved=s;D=copy(s);pf=D.fokus;use(false,!baru);fill()}}
  $('tag').textContent=o.nyala?'Data asli, '+o.waktu.slice(11)+' WIB':'Data asli, kantor belum dinyalakan';$('tag').className='tag asli';
- $('mode').textContent='Gerakan mengikuti catatan kerja agen yang asli.';$('hub').textContent='Data asli terhubung';steps();panel();hud()}
+ $('mode').textContent='Gerakan mengikuti catatan kerja agen yang asli.';$('hub').textContent='Data asli terhubung';steps();gambarTugas();panel();hud()}
 async function segar(){clearTimeout(timer);if(!kon)return;const k=kon;
  try{const o=document.hidden&&live?null:await api({aksi:'kantor'},k);if(kon!==k)return;if(o){if(!o.ok)throw Error(o.error);terima(o)}}
  catch(e){if(kon!==k)return;if(live){$('tag').textContent='Data terputus, terakhir '+live.waktu.slice(11)+' WIB';$('tag').className='tag'}else cap='Data asli belum bisa dibuka. Yang tampil masih simulasi.'}
