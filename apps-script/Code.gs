@@ -123,7 +123,7 @@ function setup() {
     SpreadsheetApp.getActiveSpreadsheet().toast('Karyawan memulai putaran pertama. Ini bisa butuh beberapa menit.', 'Kantor AI', 120);
     jalankanKantor();
   }
-  const url = alamatWeb_();
+  const url = prop_('ALAMAT_WEB');
   ui.alert(gemini ? 'Kantor sudah berjalan' : 'Setup belum lengkap', [
     'Tab Google Sheets: siap',
     'Folder file di Google Drive: ' + (Object.keys(alamatTempat_()).length === 3 ? 'siap' : 'belum, lihat tab SYSTEM_LOG'),
@@ -138,13 +138,6 @@ function setup() {
         '4. Salin URL-nya, lalu klik Kantor AI > Buka halaman kantor.',
   ].join('\n'), ui.ButtonSet.OK);
   if (url) hubungkanHalaman();
-}
-
-/** Alamat aplikasi web bila sudah di-deploy; kosong bila belum. */
-function alamatWeb_() {
-  let url = '';
-  try { url = ScriptApp.getService().getUrl() || ''; } catch (err) { /* belum di-deploy */ }
-  return POLA_WEB.test(url) ? url : prop_('ALAMAT_WEB') || '';
 }
 
 /** Aman dijalankan berulang: tab dan data yang sudah ada tidak dihapus. */
@@ -292,22 +285,44 @@ function matikanKantor() {
   tulisLog_('SISTEM', 'INFO', 'Kantor dimatikan.');
 }
 
+/**
+ * Alamatnya ditempel olehmu, karena ScriptApp.getService().getUrl() dari menu Sheets memberi alamat yang bukan
+ * milik deployment-mu, walaupun berakhiran /exec. Alamat yang tersimpan dicek lagi tiap kali.
+ */
 function hubungkanHalaman() {
-  let url = alamatWeb_();
-  if (!url) {
-    url = tanya_('Buka halaman kantor', 'Tempel URL aplikasi web dari Terapkan > Deployment baru (berakhiran /exec).');
+  let url = prop_('ALAMAT_WEB') || '';
+  let masalah = url && cekWeb_(url);
+  while (!url || masalah) {
+    url = tanya_('Buka halaman kantor', (masalah ? masalah + '\n\n' : '') +
+      'Di Apps Script, klik Terapkan > Kelola deployment, salin URL aplikasi web, lalu tempel di sini. ' +
+      'Bila belum ada deployment, buat dulu lewat Terapkan > Deployment baru.');
     if (!url) return;
-    if (!POLA_WEB.test(url)) {
-      return SpreadsheetApp.getUi().alert('URL harus diawali https://script.google.com/ dan berakhiran /exec.');
-    }
-    props_().setProperty('ALAMAT_WEB', url);
+    masalah = cekWeb_(url);
   }
+  props_().setProperty('ALAMAT_WEB', url);
   // Bagian setelah # tidak dikirim ke server GitHub. Halaman menyimpannya di browser ini saja.
   const tautan = HALAMAN + '#url=' + encodeURIComponent(url) + '&kode=' + prop_('KUNCI_HALAMAN');
   SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(
     '<p style="font:16px sans-serif">Tautan ini memuat kode rahasia. Jangan dibagikan.</p>' +
     '<p style="font:600 18px sans-serif"><a target="_blank" href="' + tautan + '">Buka kantor dengan data asli</a></p>'
   ).setWidth(420).setHeight(140), 'Halaman kantor');
+}
+
+/** Teks kosong berarti alamat itu menjawab dengan kode kantor ini, tanpa login, seperti yang dilakukan halaman GitHub. */
+function cekWeb_(url) {
+  if (!POLA_WEB.test(url)) return 'URL harus diawali https://script.google.com/ dan berakhiran /exec.';
+  let r;
+  try {
+    r = http_(url, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ kode: prop_('KUNCI_HALAMAN'), aksi: 'kantor' }) }, 'Aplikasi web');
+  } catch (err) {
+    return err.message;
+  }
+  try {
+    const j = JSON.parse(r.isi);
+    return j.ok ? '' : 'URL itu milik kantor lain: ' + j.error + '.';
+  } catch (err) {
+    return 'URL itu tidak bisa dibuka tanpa login. Pastikan disalin dari Kelola deployment, dan Yang memiliki akses diisi Siapa saja.';
+  }
 }
 
 // ------------------------------------------------------------- Putaran kerja

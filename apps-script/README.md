@@ -17,7 +17,8 @@ Setup membuat 6 tab dan 3 folder Google Drive, memeriksa API key, menawarkan Tel
 **Hubungkan halaman kantor**
 
 6. Di editor Apps Script, klik **Terapkan > Deployment baru**, lalu pilih jenis **Aplikasi web**. Pilih jalankan sebagai **Saya** dan akses **Siapa saja**, lalu klik **Terapkan**.
-7. Salin URL-nya. Di Sheets, klik **Kantor AI > Buka halaman kantor**, tempel URL itu bila diminta, lalu buka tautan yang muncul.
+7. Salin URL aplikasi web yang muncul. URL itu juga ada di **Terapkan > Kelola deployment**.
+8. Di Sheets, klik **Kantor AI > Buka halaman kantor**, tempel URL itu, lalu buka tautan yang muncul. Skrip mengecek URL-nya dulu dan memberi tahu bila salah.
 
 **Telegram (opsional):** buat bot lewat [@BotFather](https://t.me/BotFather) dengan perintah `/newbot`, lalu kirim "halo" ke bot barumu. Tempel tokennya saat setup bertanya, atau nanti di **Kantor AI > Ubah sambungan > Ganti bot Telegram**.
 

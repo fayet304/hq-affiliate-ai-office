@@ -299,6 +299,8 @@ function dunia() {
   const w = { permintaan: [], coba: [], jawab: {}, stop: 'STOP', kirim: [], edit: [], update: [], tgGagal: false };
   w.fetch = (u, o) => {
     if (u.startsWith('https://raw.githubusercontent.com/')) return { kode: 200, isi: DATA_JS };
+    // Hanya deployment ABC yang terbuka; alamat lain meminta login.
+    if (u.startsWith('https://script.google.com/')) return /\/(ABC|XYZ)\//.test(u) ? { kode: 200, isi: w.web(o.payload) } : { kode: 200, isi: '<html>Masuk' };
     const g = /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/?([\w.-]*)(:generateContent|\?pageSize=1)$/.exec(u);
     if (g) {
       if (!/^kunci-(gemini|benar)$/.test(o.headers['x-goog-api-key'])) return json(400, { error: { message: 'API key not valid. Please pass a valid API key.' } });
@@ -339,6 +341,7 @@ function dunia() {
 function menyala(waktu) {
   const w = dunia();
   const k = kantor(waktu, w.fetch);
+  w.web = (isi) => k.ctx.doPost({ postData: { contents: isi } });
   Object.assign(k.props, { GEMINI_API_KEY: 'kunci-gemini', TELEGRAM_BOT_TOKEN: '123:abc', TELEGRAM_CHAT_ID: '77' });
   const putar = (n = 1) => { while (n--) { k.ctx.jalankanKantor(); k.jam.t += 600e3; } };
   let no = 0;
@@ -659,6 +662,7 @@ test('papan tugas: tulis tugas, dikerjakan, revisi, batal, dan batas harian', ()
 test('setup: sekali jalan di Sheets baru, dan aman diulang', () => {
   const w = dunia();
   const k = kantor('2026-12-25T03:00:00Z', w.fetch);
+  w.web = (isi) => k.ctx.doPost({ postData: { contents: isi } });
   for (const t of Object.keys(k.sheets)) delete k.sheets[t]; // Sheets kosong
   for (const p of Object.keys(k.props)) delete k.props[p];
   k.ctx.onOpen();
@@ -678,7 +682,8 @@ test('setup: sekali jalan di Sheets baru, dan aman diulang', () => {
   assert.equal(k.layar.dialog.length, 0);
 
   const kode = k.props.KUNCI_HALAMAN;
-  k.layar.web = 'https://script.google.com/macros/s/ABC/exec';
+  k.layar.web = 'https://script.google.com/macros/s/UJI/exec'; // alamat dari getUrl() tidak dipakai
+  k.props.ALAMAT_WEB = 'https://script.google.com/macros/s/ABC/exec';
   k.layar.pesan.length = 0;
   k.ctx.setup();
   assert.equal(k.layar.pesan.length, 1); // tidak bertanya apa pun lagi
@@ -698,12 +703,20 @@ test('setup: tanpa kunci atau saldo tetap jelas, dan alamat web yang ditempel di
   k.layar.jawab = ['kunci-benar'];
   k.ctx.setup();
   assert.ok(k.layar.pesan.some((p) => /Kuncinya benar[^]*kuota Gemini sedang habis/.test(p)));
-  k.layar.web = 'https://script.google.com/macros/s/ABC/dev';
-  k.layar.jawab = ['https://script.google.com/macros/s/XYZ/exec'];
+  k.layar.jawab = ['https://script.google.com/macros/s/ABC/dev', 'https://script.google.com/macros/s/UJI/exec', 'https://script.google.com/macros/s/XYZ/exec'];
+  k.layar.pesan.length = 0;
   k.ctx.hubungkanHalaman();
   k.ctx.hubungkanHalaman();
   assert.equal(k.layar.dialog.length, 2);
   assert.ok(k.layar.dialog[1].includes('XYZ'));
+  assert.equal(k.layar.pesan.length, 3); // kali kedua tidak bertanya lagi
+  assert.match(k.layar.pesan[1], /berakhiran \/exec/);
+  assert.match(k.layar.pesan[2], /tidak bisa dibuka tanpa login[^]*Kelola deployment/);
+  k.props.KUNCI_HALAMAN = 'x'; // alamat tersimpan yang tidak cocok lagi ditanyakan ulang
+  k.w.web = () => JSON.stringify({ ok: false, error: 'Tidak diizinkan' });
+  k.ctx.hubungkanHalaman();
+  assert.match(k.layar.pesan.at(-1), /Tidak diizinkan/);
+  assert.equal(k.layar.dialog.length, 2);
 });
 
 test('setup di atas pemasangan versi pertama tidak mengubah data', () => {

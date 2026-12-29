@@ -709,7 +709,7 @@ async function segar(){clearTimeout(timer);if(!kon)return;const k=kon;
 async function hubungkan(url,kode){$('hm').textContent='Menghubungkan';$('hs').disabled=true;
  try{if(!URLOK.test(url))throw Error('URL harus berakhiran /exec.');const k={url,kode},o=await api({aksi:'kantor'},k);if(!o.ok)throw Error(o.error);
   kon=k;try{localStorage.setItem(LK,JSON.stringify(k))}catch{}await siap;terima(o);clearTimeout(timer);timer=setTimeout(segar,60000);$('hm').textContent='Terhubung.';$('hd').close();return true}
- catch(e){$('hm').textContent='Belum terhubung: '+(e.name==='TypeError'||e.name==='SyntaxError'?'aplikasi web tidak menjawab. Pastikan aksesnya "Siapa saja".':e.name==='TimeoutError'?'aplikasi web terlalu lama menjawab.':e.message)}
+ catch(e){$('hm').textContent='Belum terhubung: '+(e.name==='TypeError'||e.name==='SyntaxError'?'aplikasi web tidak menjawab. Di Apps Script, klik Terapkan > Kelola deployment, salin URL aplikasi web dari sana, lalu tempel di atas. Aksesnya harus "Siapa saja".':e.name==='TimeoutError'?'aplikasi web terlalu lama menjawab.':e.message)}
  finally{$('hs').disabled=false}}
 $('hub').onclick=()=>{$('hu').value=kon?.url||'';$('hk').value=kon?.kode||'';$('hm').textContent=live?'Sedang terhubung.':'';$('hp').hidden=!kon;$('hd').showModal()};
 $('hx').onclick=()=>$('hd').close();
