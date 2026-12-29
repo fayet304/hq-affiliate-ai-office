@@ -2,16 +2,26 @@
 
 Butuh komputer dan satu akun Google.
 
-1. Buat Google Sheets baru di [sheets.new](https://sheets.new), lalu beri nama, misalnya `HQ - Affiliate AI Office`.
-2. Buka menu **Ekstensi > Apps Script**.
-3. Hapus semua isi `Code.gs` di sana, tempel seluruh isi [Code.gs](Code.gs), lalu simpan (Ctrl+S).
-4. Muat ulang halaman Sheets. Menu **Kantor AI** muncul di sebelah menu Bantuan.
-5. Klik **Kantor AI > 1. Siapkan kantor**. Google meminta izin satu kali. Bila muncul peringatan aplikasi belum diverifikasi, pilih **Lanjutan**, lalu buka proyek ini. Peringatan itu muncul karena skripnya milikmu sendiri. Bila 6 tab belum muncul setelah memberi izin, klik menu itu sekali lagi.
-6. Sesuaikan kuota di tab `OFFICE_CONFIG`. Angka awalnya hanya usulan. Jam kerja dan karyawan diatur di dasbor karyawan di halaman GitHub.
-7. **Claude:** isi saldo dan buat API key di [platform.claude.com](https://platform.claude.com), lalu tempel di **Kantor AI > 2. Hubungkan Claude**. Ini terpisah dari langganan claude.ai.
-8. **Telegram:** buat bot lewat [@BotFather](https://t.me/BotFather) dengan perintah `/newbot`, kirim "halo" ke bot barumu, lalu tempel tokennya di **Kantor AI > 3. Hubungkan Telegram**.
-9. Klik **Kantor AI > 4. Nyalakan kantor**. Agen bekerja tiap 10 menit di dalam jam kerja, dan laporan AG-08 dikirim sekitar pukul 20.00 WIB.
-10. **Halaman GitHub:** di editor Apps Script, klik **Terapkan > Deployment baru > Aplikasi web**. Pilih jalankan sebagai **Saya** dan akses **Siapa saja**. Salin URL-nya, tempel di **Kantor AI > 5. Hubungkan halaman GitHub**, lalu buka tautan yang muncul.
+Siapkan dulu API key Claude dari [platform.claude.com](https://platform.claude.com) dan isi saldonya. Ini terpisah dari langganan claude.ai. Kunci dari layanan lain tidak bisa dipakai. Telegram boleh menyusul.
+
+**Pasang dan setup**
+
+1. Buat Google Sheets baru di [sheets.new](https://sheets.new), lalu buka **Ekstensi > Apps Script**.
+2. Hapus semua isi `Code.gs` di sana, tempel seluruh isi [Code.gs](Code.gs), lalu simpan (Ctrl+S).
+3. Muat ulang halaman Sheets. Menu **Kantor AI** muncul di sebelah menu Bantuan.
+4. Klik **Kantor AI > Setup kantor (mulai di sini)**. Google meminta izin satu kali. Bila muncul peringatan aplikasi belum diverifikasi, pilih **Lanjutan**, lalu buka proyek ini. Peringatan itu muncul karena skripnya milikmu sendiri.
+5. Bila setelah memberi izin tidak ada yang terjadi, klik **Setup kantor** sekali lagi. Tempel API key Claude saat diminta.
+
+Setup membuat 6 tab dan 3 folder Google Drive, memeriksa API key, menawarkan Telegram, menyalakan jadwal kerja, lalu langsung menjalankan putaran pertama. Setup aman diulang: yang sudah terpasang dilewati, dan data tidak dihapus.
+
+**Hubungkan halaman kantor**
+
+6. Di editor Apps Script, klik **Terapkan > Deployment baru**, lalu pilih jenis **Aplikasi web**. Pilih jalankan sebagai **Saya** dan akses **Siapa saja**, lalu klik **Terapkan**.
+7. Salin URL-nya. Di Sheets, klik **Kantor AI > Buka halaman kantor**, tempel URL itu bila diminta, lalu buka tautan yang muncul.
+
+**Telegram (opsional):** buat bot lewat [@BotFather](https://t.me/BotFather) dengan perintah `/newbot`, lalu kirim "halo" ke bot barumu. Tempel tokennya saat setup bertanya, atau nanti di **Kantor AI > Ubah sambungan > Ganti bot Telegram**.
+
+Kuota di tab `OFFICE_CONFIG` hanya usulan dan bisa kamu ubah. Jam kerja, karyawan, dan tugas diatur di halaman kantor. Agen bekerja tiap 10 menit di dalam jam kerja, dan laporan AG-08 dikirim sekitar pukul 20.00 WIB.
 
 Akses "Siapa saja" diperlukan supaya halaman bisa mengambil data. Tanpa kode rahasia, permintaan ditolak.
 
@@ -19,7 +29,7 @@ Tab kosong bawaan (`Sheet1`) boleh dihapus. Jangan mengubah judul kolom, karena 
 
 Semua kunci dan kode ada di **Setelan project > Properti skrip**. Jangan membagikannya atau menulisnya di Sheets maupun GitHub.
 
-Bila `Code.gs` di GitHub berubah, tempel ulang isinya, lalu buka **Terapkan > Kelola deployment**, edit, dan pilih **Versi baru**. Bila versi barunya butuh izin tambahan, klik **Kantor AI > 1. Siapkan kantor** dulu supaya Google memintanya. Izin Google Drive dan Google Docs dipakai untuk menyimpan file kerja.
+Bila `Code.gs` di GitHub berubah, tempel ulang isinya, lalu buka **Terapkan > Kelola deployment**, edit, dan pilih **Versi baru**. Sebelum itu, muat ulang Sheets dan klik **Kantor AI > Setup kantor** supaya tab dan izin yang baru ikut terpasang. Izin Google Drive dan Google Docs dipakai untuk menyimpan file kerja.
 
 ## Biaya Claude
 

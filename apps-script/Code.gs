@@ -2,6 +2,7 @@
  * HQ - Affiliate AI Office
  *
  * Skrip ini menempel pada satu Google Sheets (Ekstensi > Apps Script).
+ * - setup()          : satu kali jalan sampai kantor menyala. Mulai dari menu Kantor AI > Setup kantor.
  * - siapkanKantor()  : membuat 6 tab, isi awal OFFICE_CONFIG, dan kode rahasia.
  * - jalankanKantor() : satu putaran kerja, dipanggil otomatis tiap 10 menit.
  *     Telegram -> papan tugas -> AG-01 sampai AG-04 dan karyawan rekrutan (Claude) -> AG-05 -> AG-06 -> Drive -> Telegram
@@ -26,6 +27,7 @@ const MAKS_DURASI = 4 * 60000;   // Apps Script berhenti di menit ke-6; sisanya 
 const MAKS_PRODUK_MENUNGGU = 10; // AG-01 berhenti riset bila sebanyak ini belum jadi konten
 const DATA_REPO = 'https://raw.githubusercontent.com/fayet304/hq-affiliate-ai-office/main/kantor/data.js';
 const HALAMAN = 'https://fayet304.github.io/hq-affiliate-ai-office/kantor/';
+const POLA_WEB = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
 const MAKS_LOG_DIBACA = 1000;    // baris terakhir SYSTEM_LOG, supaya tetap cepat
 const MAKS_ITEM = 50;            // batas item per kiriman webhook
 const HARI_KE_DEPAN = 7;         // AG-05 menjadwalkan paling jauh 7 hari
@@ -83,18 +85,63 @@ const CONFIG_AWAL = [
 // ---------------------------------------------------------------- Pemasangan
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Kantor AI')
-    .addItem('1. Siapkan kantor', 'siapkanKantor')
-    .addItem('2. Hubungkan Claude', 'hubungkanClaude')
-    .addItem('3. Hubungkan Telegram', 'hubungkanTelegram')
-    .addItem('4. Nyalakan kantor', 'nyalakanKantor')
-    .addItem('5. Hubungkan halaman GitHub', 'hubungkanHalaman')
+  const ui = SpreadsheetApp.getUi();
+  ui.createMenu('Kantor AI')
+    .addItem('Setup kantor (mulai di sini)', 'setup')
     .addSeparator()
+    .addItem('Buka halaman kantor', 'hubungkanHalaman')
     .addItem('Jalankan satu putaran sekarang', 'jalankanKantor')
     .addItem('Kirim laporan AG-08 sekarang', 'jalankanAG08')
     .addItem('Impor laporan afiliasi (AG-07)', 'bukaImpor')
+    .addSeparator()
+    .addSubMenu(ui.createMenu('Ubah sambungan')
+      .addItem('Ganti API key Claude', 'hubungkanClaude')
+      .addItem('Ganti bot Telegram', 'hubungkanTelegram'))
+    .addItem('Nyalakan kantor', 'nyalakanKantor')
     .addItem('Matikan kantor', 'matikanKantor')
     .addToUi();
+}
+
+/**
+ * Satu kali jalan: tab, folder Drive, Claude, Telegram, jadwal kerja, lalu putaran pertama.
+ * Aman diulang di Sheets baru maupun lama: yang sudah terpasang dilewati, dan data tidak dihapus.
+ */
+function setup() {
+  const ui = SpreadsheetApp.getUi();
+  siapkanKantor();
+  if (!prop_('ANTHROPIC_API_KEY')) hubungkanClaude();
+  if (!telegramAktif_() && ui.alert('Hubungkan Telegram?',
+    'Telegram dipakai untuk menyetujui konten dan menerima laporan. Boleh dilewati dan dipasang nanti.', ui.ButtonSet.YES_NO) === ui.Button.YES) {
+    hubungkanTelegram();
+  }
+  nyalakanKantor();
+  const claude = !!prop_('ANTHROPIC_API_KEY');
+  if (claude) {
+    SpreadsheetApp.getActiveSpreadsheet().toast('Karyawan memulai putaran pertama. Tunggu sebentar.', 'Kantor AI', 30);
+    jalankanKantor();
+  }
+  const url = alamatWeb_();
+  ui.alert(claude ? 'Kantor sudah berjalan' : 'Setup belum lengkap', [
+    'Tab Google Sheets: siap',
+    'Folder file di Google Drive: ' + (Object.keys(alamatTempat_()).length === 3 ? 'siap' : 'belum, lihat tab SYSTEM_LOG'),
+    'Claude: ' + (claude ? 'terhubung' : 'BELUM. Jalankan Setup kantor lagi setelah punya API key'),
+    'Telegram: ' + (telegramAktif_() ? 'terhubung' : 'dilewati'),
+    'Jadwal kerja: menyala, tiap 10 menit',
+    '',
+    url ? 'Berikutnya, tautan halaman kantor akan muncul.'
+      : 'Satu langkah lagi supaya halaman kantor memakai data asli:\n1. Buka Ekstensi > Apps Script.\n' +
+        '2. Klik Terapkan > Deployment baru, pilih jenis Aplikasi web.\n' +
+        '3. Jalankan sebagai: Saya. Yang memiliki akses: Siapa saja. Klik Terapkan.\n' +
+        '4. Salin URL-nya, lalu klik Kantor AI > Buka halaman kantor.',
+  ].join('\n'), ui.ButtonSet.OK);
+  if (url) hubungkanHalaman();
+}
+
+/** Alamat aplikasi web bila sudah di-deploy; kosong bila belum. */
+function alamatWeb_() {
+  let url = '';
+  try { url = ScriptApp.getService().getUrl() || ''; } catch (err) { /* belum di-deploy */ }
+  return POLA_WEB.test(url) ? url : prop_('ALAMAT_WEB') || '';
 }
 
 /** Aman dijalankan berulang: tab dan data yang sudah ada tidak dihapus. */
@@ -149,16 +196,42 @@ function tanya_(judul, pesan) {
   return jawaban.getSelectedButton() === ui.Button.OK ? jawaban.getResponseText().trim() : '';
 }
 
+/** Bertanya sampai kuncinya bisa dipakai atau kamu membatalkan. Kunci lama tetap dipakai sampai yang baru lolos. */
 function hubungkanClaude() {
   const ui = SpreadsheetApp.getUi();
-  const kunci = tanya_('Hubungkan Claude', 'Tempel API key dari platform.claude.com. Kunci hanya disimpan di Script Properties.');
-  if (!kunci) return;
-  // Mengecek kunci tanpa memakai token berbayar.
-  const r = http_('https://api.anthropic.com/v1/models/' + MODEL_AI, { headers: headerClaude_(kunci) }, 'Claude');
-  if (r.kode !== 200) return ui.alert('Kunci belum bisa dipakai: ' + pesanClaude_(r));
-  props_().setProperty('ANTHROPIC_API_KEY', kunci);
-  tulisLog_('SISTEM', 'INFO', 'Claude terhubung.');
-  ui.alert('Claude terhubung. Karyawan bisa bekerja setelah kantor dinyalakan.');
+  let pesan = 'Tempel API key Claude dari platform.claude.com (diawali sk-ant-). Kunci hanya disimpan di Script Properties.';
+  for (;;) {
+    const kunci = tanya_('Hubungkan Claude', pesan);
+    if (!kunci) return;
+    if (!/^sk-ant-\S+$/.test(kunci)) {
+      pesan = 'Itu bukan API key Claude. Kuncinya diawali sk-ant- dan dibuat di platform.claude.com. Kunci dari layanan lain, ' +
+        'misalnya OpenAI atau Gemini, tidak bisa dipakai di kantor ini. Tempel lagi, atau klik Batal.';
+      continue;
+    }
+    const cek = cekClaude_(kunci);
+    if (cek.kunciSalah) {
+      pesan = 'Kunci belum bisa dipakai: ' + cek.masalah + ' Tempel lagi, atau klik Batal.';
+      continue;
+    }
+    props_().setProperty('ANTHROPIC_API_KEY', kunci);
+    tulisLog_('SISTEM', cek.masalah ? 'WARN' : 'INFO', cek.masalah ? 'Claude terhubung, tetapi belum bisa bekerja: ' + cek.masalah : 'Claude terhubung.');
+    ui.alert(cek.masalah ? 'Kuncinya benar, tetapi Claude belum bisa bekerja: ' + cek.masalah + '\n\nPeriksa saldo di platform.claude.com. ' +
+      'Setelah beres, karyawan mencoba lagi sendiri.' : 'Claude terhubung.');
+    return;
+  }
+}
+
+/** Kunci dicek dulu tanpa biaya, lalu satu pesan sangat pendek memastikan saldo dan modelnya bisa dipakai. */
+function cekClaude_(kunci) {
+  try {
+    const k = http_('https://api.anthropic.com/v1/models/' + MODEL_AI, { headers: headerClaude_(kunci) }, 'Claude');
+    if (k.kode !== 200) return { kunciSalah: true, masalah: pesanClaude_(k) };
+    const r = http_('https://api.anthropic.com/v1/messages', { method: 'post', contentType: 'application/json', headers: headerClaude_(kunci),
+      payload: JSON.stringify({ model: MODEL_AI, max_tokens: 16, messages: [{ role: 'user', content: 'Balas: siap' }] }) }, 'Claude');
+    return { masalah: r.kode === 200 ? '' : pesanClaude_(r) };
+  } catch (err) {
+    return { kunciSalah: true, masalah: err.message };
+  }
 }
 
 function hubungkanTelegram() {
@@ -210,10 +283,14 @@ function matikanKantor() {
 }
 
 function hubungkanHalaman() {
-  const url = tanya_('Hubungkan halaman GitHub', 'Tempel URL aplikasi web dari Terapkan > Deployment baru (berakhiran /exec).');
-  if (!url) return;
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
-    return SpreadsheetApp.getUi().alert('URL harus diawali https://script.google.com/macros/s/ dan berakhiran /exec.');
+  let url = alamatWeb_();
+  if (!url) {
+    url = tanya_('Buka halaman kantor', 'Tempel URL aplikasi web dari Terapkan > Deployment baru (berakhiran /exec).');
+    if (!url) return;
+    if (!POLA_WEB.test(url)) {
+      return SpreadsheetApp.getUi().alert('URL harus diawali https://script.google.com/ dan berakhiran /exec.');
+    }
+    props_().setProperty('ALAMAT_WEB', url);
   }
   // Bagian setelah # tidak dikirim ke server GitHub. Halaman menyimpannya di browser ini saja.
   const tautan = HALAMAN + '#url=' + encodeURIComponent(url) + '&kode=' + prop_('KUNCI_HALAMAN');
@@ -1717,7 +1794,7 @@ function pilih_(item, kolom, pilihan) {
 function sheet_(tab) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tab);
   if (!sheet && tab === 'TUGAS') return siapkanTab_(tab); // kantor yang dipasang sebelum ada papan tugas
-  if (!sheet) throw new Error('Tab ' + tab + ' belum ada, jalankan "Siapkan kantor"');
+  if (!sheet) throw new Error('Tab ' + tab + ' belum ada, jalankan "Setup kantor"');
   return sheet;
 }
 

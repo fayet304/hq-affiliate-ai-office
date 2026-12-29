@@ -112,7 +112,7 @@ ul{list-style:none;margin:16px 0 0;padding:0}li{padding:10px 0;border-top:1px so
 <h3>Daftar tugas</h3><ul class="tgs" id="td"></ul></div>
 <div class="df"><p id="ts" role="status"></p><div class="nav"><button type="button" id="tb" hidden>Batal revisi</button><button type="button" id="tk">Kirim tugas</button></div></div></dialog>
 <dialog id="hd" aria-labelledby="hh"><div class="dh"><h2 id="hh">Hubungkan data asli</h2><button type="button" id="hx">Tutup</button></div>
-<div class="db"><p>Cara termudah: di Google Sheets, klik <b>Kantor AI > 5. Hubungkan halaman GitHub</b>, lalu buka tautannya. Kamu juga bisa mengisinya di sini.</p>
+<div class="db"><p>Cara termudah: di Google Sheets, klik <b>Kantor AI > Buka halaman kantor</b>, lalu buka tautannya. Kamu juga bisa mengisinya di sini.</p>
 <label>URL aplikasi web<input id="hu" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
 <label>Kode halaman (KUNCI_HALAMAN)<input id="hk" type="password" autocomplete="off"></label>
 <small>Keduanya hanya disimpan di browser ini. Jangan hubungkan di komputer umum.</small></div>
@@ -686,7 +686,7 @@ try{const o=JSON.parse(localStorage.getItem('kantor-tugas'));if(Array.isArray(o)
 gambarTugas();
 
 /* ---------- data asli dari Apps Script ---------- */
-const LK='kantor-koneksi',URLOK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+const LK='kantor-koneksi',URLOK=/^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
 let kon=null,seenLog=0,timer=0;
 // Isi dikirim sebagai teks biasa supaya browser tidak meminta izin CORS yang tidak didukung Apps Script.
 async function api(isi,k=kon){const r=await fetch(k.url,{method:'POST',body:JSON.stringify({...isi,kode:k.kode}),signal:AbortSignal.timeout(60000)});return r.json()}

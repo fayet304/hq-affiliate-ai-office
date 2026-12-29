@@ -43,7 +43,14 @@ function kantor(waktu = '2026-12-25T03:00:00Z', luar = null) { // 10:00 WIB
       } };
     return s;
   };
-  const ss = { setSpreadsheetTimeZone() {}, getSheetByName: (n) => sheets[n] || null,
+  // Layar Google Sheets tiruan: jawab berisi jawaban prompt dan tombol menurut urutan.
+  const layar = { jawab: [], pesan: [], dialog: [], menu: [], web: null };
+  const buatMenu = () => { const m = { addItem: (t, f) => { layar.menu.push(f); return m; }, addSeparator: () => m, addSubMenu: () => m, addToUi() {} }; return m; };
+  const ui = { ButtonSet: {}, Button: { OK: 'OK', YES: 'YES', NO: 'NO' }, createMenu: buatMenu,
+    prompt(j, p) { layar.pesan.push(p); const a = layar.jawab.shift(); return { getSelectedButton: () => (a === undefined ? 'CANCEL' : 'OK'), getResponseText: () => a }; },
+    alert(...a) { layar.pesan.push(a.slice(0, 2).join('\n')); return a.length > 2 && !/^(Kantor sudah|Setup belum)/.test(a[0]) ? layar.jawab.shift() ?? 'NO' : 'OK'; },
+    showModalDialog: (o) => layar.dialog.push(o.h) };
+  const ss = { toast() {}, setSpreadsheetTimeZone() {}, getSheetByName: (n) => sheets[n] || null,
     insertSheet: (n) => (sheets[n] = buatSheet()) };
   const validasi = { requireValueInList: () => validasi, setAllowInvalid: () => validasi, build: () => ({}) };
   const pemicu = (fn) => { const t = { getHandlerFunction: () => fn, timeBased: () => t, everyMinutes: () => t,
@@ -70,13 +77,14 @@ function kantor(waktu = '2026-12-25T03:00:00Z', luar = null) { // 10:00 WIB
       getFileById: berkas },
     DocumentApp: { openById: dokumen, create(nama) { const id = 'doc' + Object.keys(drive.doc).length; drive.doc[id] = { nama, t: jam.t }; return dokumen(id); } },
     Date: Tanggal,
-    SpreadsheetApp: { getActiveSpreadsheet: () => ss, newDataValidation: () => validasi, flush() {} },
+    HtmlService: { createHtmlOutput: (h) => { const o = { h, setWidth: () => o, setHeight: () => o }; return o; } },
+    SpreadsheetApp: { getUi: () => ui, getActiveSpreadsheet: () => ss, newDataValidation: () => validasi, flush() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null,
       setProperty: (k, v) => { assert.equal(typeof v, 'string'); props[k] = v; }, deleteProperty: (k) => { delete props[k]; },
       getProperties: () => ({ ...props }), setProperties: (o) => Object.assign(props, o) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ setMimeType: () => t }) },
-    ScriptApp: { getProjectTriggers: () => [...triggers], newTrigger: pemicu, deleteTrigger: (t) => triggers.splice(triggers.indexOf(t), 1) },
+    ScriptApp: { getService: () => ({ getUrl: () => layar.web }), getProjectTriggers: () => [...triggers], newTrigger: pemicu, deleteTrigger: (t) => triggers.splice(triggers.indexOf(t), 1) },
     UrlFetchApp: { fetch(u, o) {
       const r = typeof http[u] === 'function' || !luar ? http[u] : http[u] ?? luar(u, o);
       if (r instanceof Error) throw r;
@@ -99,7 +107,7 @@ function kantor(waktu = '2026-12-25T03:00:00Z', luar = null) { // 10:00 WIB
   const set = (tab, i, k, v) => { sheets[tab].isi[i + 1][sheets[tab].isi[0].indexOf(k)] = v; };
   const post = (isi) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ secret: props.WEBHOOK_SECRET, ...isi }) } }));
   const kirim = (agent_id, ...items) => post({ agent_id, aksi: 'tulis', items });
-  return { ctx, sheets, props, jam, http, triggers, baris, set, post, kirim, drive, buatFolder };
+  return { ctx, sheets, props, jam, http, triggers, baris, set, post, kirim, drive, buatFolder, layar };
 }
 
 const kandidat = (n, x = {}) => ({ nama_produk: 'Keyboard ' + n, platform: 'Shopee Affiliate', sub_id: 'ag01_desk_0' + n,
@@ -292,12 +300,14 @@ function dunia() {
     if (u === 'https://api.anthropic.com/v1/messages/batches') {
       if (w.tolak) return json(w.tolak, { error: { message: 'credit balance is too low' } });
       const { custom_id, params } = JSON.parse(o.payload).requests[0];
-      assert.equal(o.headers['x-api-key'], 'kunci-claude');
+      assert.match(o.headers['x-api-key'], /^(kunci-claude|sk-ant-benar)$/);
       w.permintaan.push({ agen: custom_id, params });
       const id = 'msgbatch_' + w.permintaan.length;
       w.batch[id] = custom_id;
       return json(200, { id });
     }
+    if (u.startsWith('https://api.anthropic.com/v1/models/')) return o.headers['x-api-key'] === 'sk-ant-benar' ? json(200, {}) : json(401, { error: { message: 'invalid x-api-key' } });
+    if (u === 'https://api.anthropic.com/v1/messages') return w.tolak ? json(w.tolak, { error: { message: 'credit balance is too low' } }) : json(200, {});
     if (u.endsWith('/cancel')) { w.batal.push(u); return json(200, {}); }
     const m = /batches\/(\w+)(\/results)?$/.exec(u);
     if (m && !m[2]) return json(200, { processing_status: w.jalan ? 'in_progress' : 'ended' });
@@ -310,7 +320,7 @@ function dunia() {
     if (t) {
       if (w.tgGagal) throw new Error('Address unavailable: ' + u);
       const isi = JSON.parse(o.payload);
-      if (t[1] === 'getUpdates') return json(200, { ok: true, result: w.update.filter((x) => x.update_id >= isi.offset) });
+      if (t[1] === 'getUpdates') return json(200, { ok: true, result: w.update.filter((x) => x.update_id >= (isi.offset ?? 0)) });
       (t[1] === 'sendMessage' ? w.kirim : w.edit).push(isi);
       return json(200, { ok: true, result: {} });
     }
@@ -612,6 +622,70 @@ test('papan tugas: tulis tugas, dikerjakan, revisi, batal, dan batas harian', ()
   const gagal = k.baris('TUGAS').find((x) => x.status === 'GAGAL').tugas_id;
   assert.equal(minta({ aksi: 'tugas_ulang', tugas_id: gagal }).tugas.daftar.find((x) => x.tugas_id === gagal).status, 'MENUNGGU');
   assert.equal(folderDoc(k, '2. Sedang dikerjakan').length, 0);
+});
+
+test('setup: sekali jalan di Sheets baru, dan aman diulang', () => {
+  const w = dunia();
+  const k = kantor('2026-12-25T03:00:00Z', w.fetch);
+  for (const t of Object.keys(k.sheets)) delete k.sheets[t]; // Sheets kosong
+  for (const p of Object.keys(k.props)) delete k.props[p];
+  k.ctx.onOpen();
+  for (const f of k.layar.menu) assert.equal(typeof k.ctx[f], 'function', f);
+  w.update.push({ update_id: 4, message: { chat: { id: 77, type: 'private', first_name: 'Kai' }, text: 'halo' } });
+  k.layar.jawab = ['sk-openai', 'sk-ant-salah', 'sk-ant-benar', 'YES', '123:abc', 'YES'];
+  k.ctx.setup();
+  assert.deepEqual(k.layar.jawab, []);
+  assert.match(k.layar.pesan[1], /bukan API key Claude/);
+  assert.match(k.layar.pesan[2], /invalid x-api-key/);
+  assert.equal(k.props.ANTHROPIC_API_KEY, 'sk-ant-benar');
+  assert.equal(k.props.TELEGRAM_CHAT_ID, '77');
+  assert.equal(Object.keys(k.sheets).length, 6);
+  assert.equal(k.triggers.length, 2);
+  assert.deepEqual(w.permintaan.map((p) => p.agen), ['AG-01']); // langsung bekerja
+  assert.match(k.layar.pesan.at(-1), /^Kantor sudah berjalan[^]*Drive: siap[^]*Claude: terhubung[^]*Telegram: terhubung[^]*Deployment baru/);
+  assert.equal(k.layar.dialog.length, 0);
+
+  const kode = k.props.KUNCI_HALAMAN;
+  k.layar.web = 'https://script.google.com/macros/s/ABC/exec';
+  k.layar.pesan.length = 0;
+  k.ctx.setup();
+  assert.equal(k.layar.pesan.length, 1); // tidak bertanya apa pun lagi
+  assert.equal(k.triggers.length, 2);
+  assert.equal(k.baris('OFFICE_CONFIG').length, 8);
+  assert.ok(k.layar.dialog[0].includes('kode=' + kode));
+  assert.ok(!JSON.stringify(Object.values(k.sheets).map((s) => s.isi)).includes('sk-ant'));
+});
+
+test('setup: tanpa kunci atau saldo tetap jelas, dan alamat web yang ditempel diingat', () => {
+  const k = menyala();
+  delete k.props.ANTHROPIC_API_KEY;
+  k.ctx.setup();
+  assert.match(k.layar.pesan.at(-1), /^Setup belum lengkap[^]*Claude: BELUM/);
+  assert.equal(k.w.permintaan.length, 0);
+  k.w.tolak = 400;
+  k.layar.jawab = ['sk-ant-benar'];
+  k.ctx.setup();
+  assert.ok(k.layar.pesan.some((p) => /Kuncinya benar[^]*credit balance is too low/.test(p)));
+  k.layar.web = 'https://script.google.com/macros/s/ABC/dev';
+  k.layar.jawab = ['https://script.google.com/macros/s/XYZ/exec'];
+  k.ctx.hubungkanHalaman();
+  k.ctx.hubungkanHalaman();
+  assert.equal(k.layar.dialog.length, 2);
+  assert.ok(k.layar.dialog[1].includes('XYZ'));
+});
+
+test('setup di atas pemasangan versi pertama tidak mengubah data', () => {
+  const k = menyala('2026-12-25T01:00:00Z');
+  k.putar(4);
+  delete k.sheets.TUGAS;
+  for (const p of ['FOLDER_OTOMATIS', 'FOLDER_mentah', 'FOLDER_proses', 'FOLDER_jadi']) delete k.props[p];
+  k.triggers.length = 0;
+  for (const f of ['jalankanAG05', 'jalankanAG06', 'jalankanAG08']) k.ctx.ScriptApp.newTrigger(f).create();
+  const sebelum = JSON.stringify([k.baris('PRODUCTS').map((p) => p.prod_id), k.baris('OFFICE_CONFIG'), k.props.KUNCI_HALAMAN]);
+  k.ctx.setup();
+  assert.equal(JSON.stringify([k.baris('PRODUCTS').map((p) => p.prod_id), k.baris('OFFICE_CONFIG'), k.props.KUNCI_HALAMAN]), sebelum);
+  assert.deepEqual(k.triggers.map((t) => t.getHandlerFunction()).sort(), ['jalankanAG08', 'jalankanKantor']);
+  assert.ok(k.sheets.TUGAS && k.props.FOLDER_jadi);
 });
 
 test('impor laporan afiliasi ke AG-07', () => {
