@@ -41,13 +41,13 @@ Tombol **Dasbor karyawan** di halaman kantor berisi lima bagian:
 | `2. Sedang dikerjakan` | Draf konten dan catatan tugas yang belum selesai. Dokumen konten mengikuti isi Sheets, jadi ubah drafnya di Sheets. |
 | `3. Sudah jadi` | Konten yang linknya lolos, laporan harian, dan hasil karyawan rekrutan. |
 
-Setelah terhubung ke Google Sheets, tiap karyawan rekrutan mengerjakan tugasnya sekali sehari lewat Claude dan bisa melanjutkan hasil rekannya di folder `3. Sudah jadi`. AG-05 sampai AG-08 bekerja dengan aturan tetap di Apps Script, jadi mengubah skill mereka belum mengubah cara kerjanya.
+Setelah terhubung ke Google Sheets, tiap karyawan rekrutan mengerjakan tugasnya sekali sehari lewat Gemini dan bisa melanjutkan hasil rekannya di folder `3. Sudah jadi`. AG-05 sampai AG-08 bekerja dengan aturan tetap di Apps Script, jadi mengubah skill mereka belum mengubah cara kerjanya.
 
 ## Papan tugas
 
-Tombol **Beri tugas** mengirim tugas langsung ke satu atau beberapa karyawan, termasuk AG-05 sampai AG-08. Tugas dikerjakan Claude dengan skill karyawan itu, di dalam jam kerjanya, satu per satu. Hasilnya berupa Google Docs di folder `3. Sudah jadi`, dan juga dikirim ke Telegram bila terhubung. Di daftar tugas kamu bisa melihat status dan hasil, meminta revisi, membatalkan, atau mengulang.
+Tombol **Beri tugas** mengirim tugas langsung ke satu atau beberapa karyawan, termasuk AG-05 sampai AG-08. Tugas dikerjakan Gemini dengan skill karyawan itu, di dalam jam kerjanya, satu per satu. Hasilnya berupa Google Docs di folder `3. Sudah jadi`, dan juga dikirim ke Telegram bila terhubung. Di daftar tugas kamu bisa melihat status dan hasil, meminta revisi, membatalkan, atau mengulang.
 
-Karyawan tidak bisa login, memposting, atau mengubah data Sheets lewat papan tugas. Tiap karyawan yang dipilih memakai 1 permintaan Claude berbayar, paling banyak 10 per hari untuk seluruh kantor (`MAKS_TUGAS` di `Code.gs`). Tugas rutin mereka tetap berjalan.
+Karyawan tidak bisa membuka web, login, memposting, atau mengubah data Sheets lewat papan tugas. Tiap karyawan yang dipilih memakai 1 permintaan Gemini, paling banyak 10 per hari untuk seluruh kantor (`MAKS_TUGAS` di `Code.gs`). Tugas rutin mereka tetap berjalan.
 
 ## Proyek (fokus)
 

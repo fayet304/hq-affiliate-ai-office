@@ -94,8 +94,9 @@ function kantor(waktu = '2026-12-25T03:00:00Z', luar = null) { // 10:00 WIB
       parseCsv: (t, p) => t.split('\n').map((b) => b.split(p)),
       getUuid: () => require('node:crypto').randomUUID(),
       formatDate(d, tz, pola) {
-        assert.equal(tz, 'Asia/Jakarta');
-        const x = new Date(d.getTime() + 7 * 3600e3).toISOString();
+        const geser = { 'Asia/Jakarta': 7, 'America/Los_Angeles': -8 }[tz];
+        assert.ok(geser, tz);
+        const x = new Date(d.getTime() + geser * 3600e3).toISOString();
         const m = { yyyy: x.slice(0, 4), MM: x.slice(5, 7), dd: x.slice(8, 10), HH: x.slice(11, 13), mm: x.slice(14, 16), ss: x.slice(17, 19) };
         return pola.replace(/yyyy|MM|dd|HH|mm|ss/g, (k) => m[k]);
       },
@@ -286,35 +287,34 @@ test('AG-07 memperbarui baris yang sama dan memberi WARN', () => {
   assert.match(k.ctx.jalankanAG08().ringkasan, /Klik ag01_desk_01 melonjak: 500/);
 });
 
-// ---------------------------------------------- Claude, Telegram, dan halaman
+// ---------------------------------------------- Gemini, Telegram, dan halaman
 
 const DATA_JS = fs.readFileSync(path.join(__dirname, '../kantor/data.js'), 'utf8');
 const json = (kode, isi) => ({ kode, isi: JSON.stringify(isi) });
 
 const data_tugas = (p) => /<tugas>\n([^]*)\n<\/tugas>/.exec(p.params.messages[0].content)?.[1];
-/** Dunia luar tiruan: GitHub, Claude Batches, dan Telegram. */
+/** Dunia luar tiruan: GitHub, Gemini, dan Telegram. */
 function dunia() {
-  const w = { batal: [], permintaan: [], jawab: {}, batch: {}, stop: 'end_turn', kirim: [], edit: [], update: [], tgGagal: false };
+  // w.gemini(model, no) bisa mengganti jawaban model; w.saat() dipanggil selama Gemini bekerja.
+  const w = { permintaan: [], coba: [], jawab: {}, stop: 'STOP', kirim: [], edit: [], update: [], tgGagal: false };
   w.fetch = (u, o) => {
     if (u.startsWith('https://raw.githubusercontent.com/')) return { kode: 200, isi: DATA_JS };
-    if (u === 'https://api.anthropic.com/v1/messages/batches') {
-      if (w.tolak) return json(w.tolak, { error: { message: 'credit balance is too low' } });
-      const { custom_id, params } = JSON.parse(o.payload).requests[0];
-      assert.match(o.headers['x-api-key'], /^(kunci-claude|sk-ant-benar)$/);
-      w.permintaan.push({ agen: custom_id, params });
-      const id = 'msgbatch_' + w.permintaan.length;
-      w.batch[id] = custom_id;
-      return json(200, { id });
-    }
-    if (u.startsWith('https://api.anthropic.com/v1/models/')) return o.headers['x-api-key'] === 'sk-ant-benar' ? json(200, {}) : json(401, { error: { message: 'invalid x-api-key' } });
-    if (u === 'https://api.anthropic.com/v1/messages') return w.tolak ? json(w.tolak, { error: { message: 'credit balance is too low' } }) : json(200, {});
-    if (u.endsWith('/cancel')) { w.batal.push(u); return json(200, {}); }
-    const m = /batches\/(\w+)(\/results)?$/.exec(u);
-    if (m && !m[2]) return json(200, { processing_status: w.jalan ? 'in_progress' : 'ended' });
-    if (m) {
-      const data = JSON.parse(/<data>\n(.*)\n<\/data>/s.exec(w.permintaan[m[1].slice(9) - 1].params.messages[0].content)[1]);
-      return json(200, { custom_id: 'x', result: { type: 'succeeded', message: { stop_reason: w.stop,
-        content: [{ type: 'text', text: 'Saya cari dulu' }, { type: 'text', text: JSON.stringify({ items: (data_tugas(w.permintaan[m[1].slice(9) - 1]) && w.tugas ? w.tugas : w.jawab[w.batch[m[1]]])(data) }) }] } } });
+    const g = /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/?([\w.-]*)(:generateContent|\?pageSize=1)$/.exec(u);
+    if (g) {
+      if (!/^kunci-(gemini|benar)$/.test(o.headers['x-goog-api-key'])) return json(400, { error: { message: 'API key not valid. Please pass a valid API key.' } });
+      if (g[2] !== ':generateContent') return json(200, { models: [] });
+      const isi = JSON.parse(o.payload);
+      w.coba.push(g[1]);
+      const lain = w.gemini && w.gemini(g[1]);
+      if (lain) return lain;
+      if (!isi.systemInstruction) return json(200, { candidates: [{ finishReason: 'STOP' }] });
+      const params = { model: g[1], system: isi.systemInstruction.parts[0].text, messages: [{ content: isi.contents[0].parts[0].text }], isi };
+      const p = { agen: /^# (AG-\d\d) /m.exec(params.system)?.[1] ?? 'AG-01', params };
+      w.permintaan.push(p);
+      w.saat?.(p);
+      const data = JSON.parse(/<data>\n(.*)\n<\/data>/s.exec(params.messages[0].content)[1]);
+      const teks = JSON.stringify({ items: (data_tugas(p) && w.tugas ? w.tugas : w.jawab[p.agen])(data) });
+      return json(200, { candidates: [{ finishReason: w.stop, content: { parts: [{ text: 'berpikir', thought: true }, { text: teks.slice(0, 9) }, { text: teks.slice(9) }] } }] });
     }
     const t = /^https:\/\/api\.telegram\.org\/bot123:abc\/(\w+)$/.exec(u);
     if (t) {
@@ -339,14 +339,14 @@ function dunia() {
 function menyala(waktu) {
   const w = dunia();
   const k = kantor(waktu, w.fetch);
-  Object.assign(k.props, { ANTHROPIC_API_KEY: 'kunci-claude', TELEGRAM_BOT_TOKEN: '123:abc', TELEGRAM_CHAT_ID: '77' });
+  Object.assign(k.props, { GEMINI_API_KEY: 'kunci-gemini', TELEGRAM_BOT_TOKEN: '123:abc', TELEGRAM_CHAT_ID: '77' });
   const putar = (n = 1) => { while (n--) { k.ctx.jalankanKantor(); k.jam.t += 600e3; } };
   let no = 0;
   const tekan = (data, chat = 77) => w.update.push({ update_id: ++no, callback_query: { data, message: { message_id: 5, text: 'isi', chat: { id: chat } } } });
   return { ...k, w, putar, tekan };
 }
 
-test('kantor menyala: riset sampai POSTED dengan Claude dan Telegram', () => {
+test('kantor menyala: riset sampai POSTED dengan Gemini dan Telegram', () => {
   const k = menyala('2026-12-25T01:00:00Z');
   k.set('OFFICE_CONFIG', 0, 'kuota_harian', 1);
   k.putar(10);
@@ -377,37 +377,70 @@ test('kantor menyala: riset sampai POSTED dengan Claude dan Telegram', () => {
   assert.ok(!k.baris('SYSTEM_LOG').some((l) => l.level === 'ERROR'), JSON.stringify(k.baris('SYSTEM_LOG')));
 });
 
-test('permintaan Claude memuat skill, fokus, pencarian, dan skema', () => {
+const penuh = (hari) => json(429, { error: { message: 'You exceeded your current quota', details: [{ violations: [{ quotaId: 'GenerateRequestsPer' + (hari ? 'Day' : 'Minute') + 'PerProjectPerModel-FreeTier' }] }] } });
+
+test('permintaan Gemini memuat skill, fokus, dan skema, dan hasil tanpa web ditandai', () => {
   const k = menyala();
+  k.w.saat = () => { k.selama = k.props['AI_AG-01']; k.w.saat = null; };
   k.putar();
   const p = k.w.permintaan[0].params;
-  assert.equal(p.model, 'claude-opus-5-6');
+  assert.equal(p.model, 'gemini-3.8-flash');
   assert.match(p.system, /# AG-01 Scout/);
   assert.match(p.system, /Proyek: Afiliasi/);
-  assert.equal(p.tools[0].type, 'web_search_20260318');
-  assert.equal(p.output_config.format.schema.additionalProperties, false);
-  assert.ok(!('temperature' in p) && !('tool_choice' in p));
+  assert.match(p.system, /tidak bisa membuka web/);
+  assert.equal(p.isi.generationConfig.responseJsonSchema.additionalProperties, false);
+  assert.ok(!('tools' in p.isi));
+  assert.match(k.selama, /waktu/); // halaman melihat AG-01 sedang bekerja
+  assert.equal(k.props['AI_AG-01'], undefined);
+  assert.equal(k.baris('PRODUCTS')[0].catatan_masalah, 'Silau (ide AI, belum dicek di web)');
+  assert.match(k.baris('PRODUCTS')[0].catatan, /belum dicek di web/);
 });
 
-test('batas panggilan Claude per hari dan jawaban yang gagal', () => {
+test('batas panggilan Gemini per hari dan jawaban yang gagal', () => {
   const k = menyala();
   k.w.jawab['AG-01'] = () => [];
   k.putar(20);
   assert.equal(k.w.permintaan.length, 2);
   k.jam.t += 86400e3 - 12e6;
-  k.w.stop = 'pause_turn';
-  k.putar(2);
-  assert.ok(k.baris('SYSTEM_LOG').some((l) => l.level === 'ERROR' && /tidak lengkap \(pause_turn\)/.test(l.pesan)));
+  k.w.stop = 'MAX_TOKENS';
+  k.putar(4);
+  assert.equal(k.w.permintaan.length, 4); // jawaban gagal tetap dihitung
+  assert.ok(k.baris('SYSTEM_LOG').some((l) => l.level === 'ERROR' && /tidak lengkap \(MAX_TOKENS\)/.test(l.pesan)));
   assert.equal(k.baris('PRODUCTS').length, 0);
 
-  const j = menyala();
-  j.w.jalan = true;
-  j.putar(5);
-  assert.equal(j.w.permintaan.length, 1); // menunggu, tidak mengirim ulang
   const s = menyala();
-  s.w.tolak = 400;
+  s.w.gemini = () => json(403, { error: { message: 'verifikasi dulu' } });
   s.putar(5);
-  assert.equal(s.baris('SYSTEM_LOG').filter((l) => /credit balance/.test(l.pesan)).length, 1);
+  assert.equal(s.w.coba.length, 5); // model kedua tidak dicoba bila kuncinya yang bermasalah
+  assert.equal(s.baris('SYSTEM_LOG').filter((l) => /verifikasi dulu/.test(l.pesan)).length, 1);
+
+  const m = menyala();
+  m.w.gemini = () => { throw new Error('Timeout'); };
+  m.putar(5);
+  assert.equal(m.w.coba.length, 4); // 2 permintaan, masing-masing 2 model
+});
+
+test('kuota gratis habis: pindah model, lalu menunggu sampai Google mengisinya lagi', () => {
+  const k = menyala('2026-12-25T02:00:00Z');
+  k.w.jawab['AG-01'] = () => [];
+  k.w.gemini = (m) => (m === 'gemini-3.8-flash' ? penuh(true) : null);
+  k.putar(2);
+  assert.deepEqual(k.w.coba, ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash-lite']);
+
+  const j = menyala('2026-12-25T02:00:00Z');
+  j.w.gemini = () => penuh(true);
+  j.putar(5);
+  assert.equal(j.w.coba.length, 2);
+  assert.equal(j.baris('SYSTEM_LOG').filter((l) => l.level === 'ERROR' && /kuota/i.test(l.pesan)).length <= 2, true);
+  j.w.gemini = null;
+  j.jam.t = Date.parse('2026-12-25T08:05:00Z'); // tengah malam Pasifik sudah lewat
+  j.putar();
+  assert.ok(j.w.permintaan.length > 0);
+
+  const n = menyala();
+  n.w.gemini = () => penuh(false); // batas per menit: dicoba lagi pada putaran berikutnya
+  n.putar(2);
+  assert.equal(n.w.coba.length, 4);
 });
 
 test('token Telegram dan kunci tidak pernah masuk ke Sheets atau halaman', () => {
@@ -417,7 +450,7 @@ test('token Telegram dan kunci tidak pernah masuk ke Sheets atau halaman', () =>
   k.ctx.jalankanAG08();
   const isi = JSON.stringify(Object.values(k.sheets).map((s) => s.isi)) +
     k.ctx.doPost({ postData: { contents: JSON.stringify({ kode: k.props.KUNCI_HALAMAN, aksi: 'kantor' }) } });
-  for (const r of ['123:abc', 'kunci-claude', k.props.WEBHOOK_SECRET, k.props.KUNCI_HALAMAN]) assert.ok(!isi.includes(r));
+  for (const r of ['123:abc', 'kunci-gemini', k.props.WEBHOOK_SECRET, k.props.KUNCI_HALAMAN]) assert.ok(!isi.includes(r));
   assert.match(isi, /Telegram tidak bisa dihubungi/);
 });
 
@@ -453,11 +486,10 @@ test('karyawan rekrutan membaca file mentah dan menaruh hasil di folder jadi', (
   const di = k.drive.folder.FolderPilihanKu_1234567890;
   k.drive.doc.bahan = { nama: 'catatan.txt', isi: 'Ide: lampu', mime: 'text/plain', di, t: 1 };
   k.drive.doc.foto = { nama: 'foto.jpg', isi: 'xx', mime: 'image/jpeg', di, t: 2 };
-  k.w.jalan = true;
+  let kerja;
+  k.w.saat = (p) => { if (p.agen === 'AG-09') [kerja] = folderDoc(k, '2. Sedang dikerjakan'); };
   k.putar(2);
-  const [kerja] = folderDoc(k, '2. Sedang dikerjakan');
   assert.match(kerja.isi, /Rani \(Analis tren\)[\s\S]*Cari tren\.[\s\S]*foto\.jpg\ncatatan\.txt/);
-  k.w.jalan = false;
   k.putar(6);
   const minta = k.w.permintaan.filter((p) => p.agen === 'AG-09');
   assert.equal(minta.length, 1);
@@ -481,13 +513,12 @@ test('karyawan rekrutan membaca file mentah dan menaruh hasil di folder jadi', (
 test('karyawan yang berhenti tidak bekerja, dan bisa direkrut lagi tanpa kehilangan skill', () => {
   const k = menyala();
   k.w.jawab['AG-01'] = () => [];
-  k.w.jalan = true;
+  k.w.jawab['AG-09'] = () => [];
   atur(k)({});
   k.putar();
   assert.deepEqual(k.w.permintaan.map((p) => p.agen), ['AG-01', 'AG-09']);
   assert.equal(atur(k)({ P: { ...P0, berhenti: ['AG-01', 'AG-08', 'AG-09'] } }).ok, true);
   k.putar(3);
-  assert.equal(k.w.batal.length, 2); // permintaan yang berjalan dibatalkan
   assert.equal(folderDoc(k, '2. Sedang dikerjakan').length, 0);
   assert.equal(k.w.permintaan.length, 2);
   assert.equal(k.ctx.jalankanAG08().ok, false);
@@ -551,7 +582,7 @@ test('fokus tim hanya berlaku untuk anggotanya', () => {
   assert.match(k.w.permintaan[1].params.system, /Proyek: Afiliasi/);
 });
 
-test('Drive yang tertutup tidak menghabiskan Claude dan tidak menghentikan laporan', () => {
+test('Drive yang tertutup tidak menghabiskan Gemini dan tidak menghentikan laporan', () => {
   const k = menyala();
   k.w.jawab['AG-01'] = () => [];
   halaman(k)({ aksi: 'simpan_pengaturan', pengaturan: { fokus: 'afiliasi', F: [], K: [], T: [riset] } });
@@ -578,14 +609,13 @@ test('papan tugas: tulis tugas, dikerjakan, revisi, batal, dan batas harian', ()
   k.putar();
   assert.match(k.baris('TUGAS')[0].catatan, /Menunggu jam kerja 08:00/);
   k.jam.t += 3600e3;
-  k.w.jalan = true;
+  const selama = [];
+  k.w.saat = (p) => { if (data_tugas(p)) selama.push([k.baris('TUGAS').map((t) => t.status).join(), folderDoc(k, '2. Sedang dikerjakan').filter((d) => /Buat 5 ide/.test(d.isi)).length]); };
   k.putar();
-  assert.deepEqual(k.baris('TUGAS').map((t) => t.status), ['DIKERJAKAN', 'DIKERJAKAN']);
+  k.w.saat = null;
+  assert.deepEqual(selama, [['DIKERJAKAN,MENUNGGU', 1], ['SELESAI,DIKERJAKAN', 1]]);
   const p = k.w.permintaan.find((x) => x.agen === 'AG-07' && data_tugas(x)).params;
   assert.match(p.system, /# AG-07[\s\S]*menyimpan hasilmu ke Google Drive/);
-  assert.equal(folderDoc(k, '2. Sedang dikerjakan').filter((d) => /Buat 5 ide/.test(d.isi)).length, 2);
-  k.w.jalan = false;
-  k.putar();
   const t = minta({ aksi: 'kantor' }).tugas;
   assert.deepEqual([t.terpakai, t.daftar[0].status, t.daftar[0].hasil, t.daftar[0].catatan], [2, 'SELESAI', 'Hasil awal', '']);
   assert.match(t.daftar[0].link, /^https:\/\/docs/);
@@ -596,23 +626,25 @@ test('papan tugas: tulis tugas, dikerjakan, revisi, batal, dan batas harian', ()
   k.putar(2);
   assert.equal(k.baris('TUGAS')[2].hasil, 'Revisi dari Hasil awal');
 
-  k.w.jalan = true;
+  // Putaran yang terhenti di tengah jalan meninggalkan tugas DIKERJAKAN; putaran berikutnya mengulangnya.
   tambah({ untuk: ['AG-07'] });
+  k.set('TUGAS', 3, 'status', 'DIKERJAKAN');
+  k.putar();
+  assert.equal(k.baris('TUGAS')[3].status, 'SELESAI');
+  k.w.gemini = () => penuh(false);
   tambah({ untuk: ['AG-07'] });
   k.putar();
-  assert.deepEqual(k.baris('TUGAS').slice(3).map((x) => x.status), ['DIKERJAKAN', 'MENUNGGU']); // satu per satu
-  const id = k.baris('TUGAS')[3].tugas_id;
-  const batal = k.w.batal.length;
+  assert.deepEqual([k.baris('TUGAS')[4].status, k.baris('TUGAS')[4].catatan], ['MENUNGGU', 'Gemini belum bisa bekerja: kuota Gemini sedang habis.']);
+  k.w.gemini = null;
+  const id = k.baris('TUGAS')[4].tugas_id;
   assert.equal(minta({ aksi: 'tugas_batal', tugas_id: id }).ok, true);
-  assert.equal(k.w.batal.length, batal + 1);
   assert.match(minta({ aksi: 'tugas_batal', tugas_id: id }).error, /sudah BATAL/);
   assert.equal(minta({ aksi: 'tugas_hapus', tugas_id: id }).tugas.daftar.length, 4);
-  k.putar();
+  tambah({ untuk: ['AG-07'] });
   atur(k)({ P: { ...P0, berhenti: ['AG-01', 'AG-02', 'AG-03', 'AG-04', 'AG-07'] } });
   k.putar();
-  assert.equal(k.baris('TUGAS')[3].status, 'MENUNGGU');
-  assert.match(k.baris('TUGAS')[3].catatan, /BERHENTI/);
-  k.w.jalan = false;
+  assert.equal(k.baris('TUGAS')[4].status, 'MENUNGGU');
+  assert.match(k.baris('TUGAS')[4].catatan, /BERHENTI/);
   k.w.tugas = () => [];
   for (let i = 0; i < 9; i++) tambah({ untuk: ['AG-09'] });
   k.putar(25);
@@ -632,17 +664,17 @@ test('setup: sekali jalan di Sheets baru, dan aman diulang', () => {
   k.ctx.onOpen();
   for (const f of k.layar.menu) assert.equal(typeof k.ctx[f], 'function', f);
   w.update.push({ update_id: 4, message: { chat: { id: 77, type: 'private', first_name: 'Kai' }, text: 'halo' } });
-  k.layar.jawab = ['sk-openai', 'sk-ant-salah', 'sk-ant-benar', 'YES', '123:abc', 'YES'];
+  k.layar.jawab = ['sk-openai', 'kunci-salah', 'kunci-benar', 'YES', '123:abc', 'YES'];
   k.ctx.setup();
   assert.deepEqual(k.layar.jawab, []);
-  assert.match(k.layar.pesan[1], /bukan API key Claude/);
-  assert.match(k.layar.pesan[2], /invalid x-api-key/);
-  assert.equal(k.props.ANTHROPIC_API_KEY, 'sk-ant-benar');
+  assert.match(k.layar.pesan[1], /bukan API key Gemini/);
+  assert.match(k.layar.pesan[2], /API key not valid/);
+  assert.equal(k.props.GEMINI_API_KEY, 'kunci-benar');
   assert.equal(k.props.TELEGRAM_CHAT_ID, '77');
   assert.equal(Object.keys(k.sheets).length, 6);
   assert.equal(k.triggers.length, 2);
-  assert.deepEqual(w.permintaan.map((p) => p.agen), ['AG-01']); // langsung bekerja
-  assert.match(k.layar.pesan.at(-1), /^Kantor sudah berjalan[^]*Drive: siap[^]*Claude: terhubung[^]*Telegram: terhubung[^]*Deployment baru/);
+  assert.deepEqual(w.permintaan.map((p) => p.agen), ['AG-01', 'AG-02', 'AG-03', 'AG-04']); // langsung bekerja sampai draf jadi
+  assert.match(k.layar.pesan.at(-1), /^Kantor sudah berjalan[^]*Drive: siap[^]*Gemini: terhubung[^]*Telegram: terhubung[^]*Deployment baru/);
   assert.equal(k.layar.dialog.length, 0);
 
   const kode = k.props.KUNCI_HALAMAN;
@@ -653,19 +685,19 @@ test('setup: sekali jalan di Sheets baru, dan aman diulang', () => {
   assert.equal(k.triggers.length, 2);
   assert.equal(k.baris('OFFICE_CONFIG').length, 8);
   assert.ok(k.layar.dialog[0].includes('kode=' + kode));
-  assert.ok(!JSON.stringify(Object.values(k.sheets).map((s) => s.isi)).includes('sk-ant'));
+  assert.ok(!JSON.stringify(Object.values(k.sheets).map((s) => s.isi)).includes('kunci-benar'));
 });
 
 test('setup: tanpa kunci atau saldo tetap jelas, dan alamat web yang ditempel diingat', () => {
   const k = menyala();
-  delete k.props.ANTHROPIC_API_KEY;
+  delete k.props.GEMINI_API_KEY;
   k.ctx.setup();
-  assert.match(k.layar.pesan.at(-1), /^Setup belum lengkap[^]*Claude: BELUM/);
+  assert.match(k.layar.pesan.at(-1), /^Setup belum lengkap[^]*Gemini: BELUM/);
   assert.equal(k.w.permintaan.length, 0);
-  k.w.tolak = 400;
-  k.layar.jawab = ['sk-ant-benar'];
+  k.w.gemini = () => penuh(true);
+  k.layar.jawab = ['kunci-benar'];
   k.ctx.setup();
-  assert.ok(k.layar.pesan.some((p) => /Kuncinya benar[^]*credit balance is too low/.test(p)));
+  assert.ok(k.layar.pesan.some((p) => /Kuncinya benar[^]*kuota Gemini sedang habis/.test(p)));
   k.layar.web = 'https://script.google.com/macros/s/ABC/dev';
   k.layar.jawab = ['https://script.google.com/macros/s/XYZ/exec'];
   k.ctx.hubungkanHalaman();

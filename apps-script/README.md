@@ -2,7 +2,7 @@
 
 Butuh komputer dan satu akun Google.
 
-Siapkan dulu API key Claude dari [platform.claude.com](https://platform.claude.com) dan isi saldonya. Ini terpisah dari langganan claude.ai. Kunci dari layanan lain tidak bisa dipakai. Telegram boleh menyusul.
+Siapkan dulu API key Gemini dari [Google AI Studio](https://aistudio.google.com/api-keys). Kuota gratisnya cukup untuk mulai, tanpa memasang penagihan. Kunci dari layanan lain tidak bisa dipakai. Telegram boleh menyusul.
 
 **Pasang dan setup**
 
@@ -10,9 +10,9 @@ Siapkan dulu API key Claude dari [platform.claude.com](https://platform.claude.c
 2. Hapus semua isi `Code.gs` di sana, tempel seluruh isi [Code.gs](Code.gs), lalu simpan (Ctrl+S).
 3. Muat ulang halaman Sheets. Menu **Kantor AI** muncul di sebelah menu Bantuan.
 4. Klik **Kantor AI > Setup kantor (mulai di sini)**. Google meminta izin satu kali. Bila muncul peringatan aplikasi belum diverifikasi, pilih **Lanjutan**, lalu buka proyek ini. Peringatan itu muncul karena skripnya milikmu sendiri.
-5. Bila setelah memberi izin tidak ada yang terjadi, klik **Setup kantor** sekali lagi. Tempel API key Claude saat diminta.
+5. Bila setelah memberi izin tidak ada yang terjadi, klik **Setup kantor** sekali lagi. Tempel API key Gemini saat diminta.
 
-Setup membuat 6 tab dan 3 folder Google Drive, memeriksa API key, menawarkan Telegram, menyalakan jadwal kerja, lalu langsung menjalankan putaran pertama. Setup aman diulang: yang sudah terpasang dilewati, dan data tidak dihapus.
+Setup membuat 6 tab dan 3 folder Google Drive, memeriksa API key, menawarkan Telegram, menyalakan jadwal kerja, lalu langsung menjalankan putaran pertama. Putaran itu bisa butuh beberapa menit. Setup aman diulang: yang sudah terpasang dilewati, dan data tidak dihapus.
 
 **Hubungkan halaman kantor**
 
@@ -31,9 +31,14 @@ Semua kunci dan kode ada di **Setelan project > Properti skrip**. Jangan membagi
 
 Bila `Code.gs` di GitHub berubah, tempel ulang isinya, lalu buka **Terapkan > Kelola deployment**, edit, dan pilih **Versi baru**. Sebelum itu, muat ulang Sheets dan klik **Kantor AI > Setup kantor** supaya tab dan izin yang baru ikut terpasang. Izin Google Drive dan Google Docs dipakai untuk menyimpan file kerja.
 
-## Biaya Claude
+## Kuota gratis Gemini
 
-AG-01 sampai AG-04 memakai model `claude-opus-5-6` lewat Message Batches, yang harganya setengah dari harga biasa. Jawaban biasanya datang pada putaran berikutnya, dan paling lama 24 jam. Permintaan AG-01 sampai AG-04 dibatasi 10 kali per hari (`MAKS_PANGGILAN_AI` di `Code.gs`). Tiap karyawan rekrutan menambah paling banyak 1 permintaan per hari (`MAKS_PANGGILAN_TAMBAHAN`). Papan tugas punya batas sendiri, 10 permintaan per hari (`MAKS_TUGAS`). Dasbor karyawan menunjukkan jumlahnya untuk timmu. Bila karyawan diberhentikan, permintaannya yang masih berjalan dibatalkan. Atur juga batas belanja di Console. Data yang dikirim ke model ini disimpan Anthropic selama 30 hari.
+- **Model:** karyawan memakai `gemini-3.8-flash`. Bila kuotanya habis atau modelnya sibuk, mereka pindah ke `gemini-3.5-flash-lite` (`MODEL_AI` di `Code.gs`).
+- **Batas Google:** Google tidak menjamin angka kuota gratis. Lihat angkamu di [AI Studio](https://aistudio.google.com/rate-limit). Bila semuanya habis, karyawan menunggu sampai Google mengisinya lagi sekitar pukul 14.00 atau 15.00 WIB.
+- **Batas kantor per hari:** 10 permintaan untuk AG-01 sampai AG-04 (`MAKS_PANGGILAN_AI`), 1 untuk tiap karyawan rekrutan (`MAKS_PANGGILAN_TAMBAHAN`), dan 10 untuk papan tugas (`MAKS_TUGAS`).
+- **Tanpa pencarian web:** [pencarian Google tidak termasuk kuota gratis](https://ai.google.dev/gemini-api/docs/pricing) model ini. AG-01 mengusulkan ide produk, dan catatannya ditandai "ide AI, belum dicek di web". Cek produk, harga, dan komisinya sendiri sebelum memasang link.
+- **Data:** pada kuota gratis, [Google boleh memakai isi permintaan](https://ai.google.dev/gemini-api/terms) untuk mengembangkan layanannya, dan orang bisa membacanya. Yang dikirim adalah skill, tugas, isi folder `1. File mentah` dan `3. Sudah jadi`, serta ringkasan produk, konten, dan komisi. Jangan menaruh data pribadi atau rahasia di sana.
+- **Penagihan:** bila kamu memasang penagihan di project Google-nya, permintaan yang sama menjadi berbayar.
 
 ## Yang kamu kerjakan di Sheets
 
